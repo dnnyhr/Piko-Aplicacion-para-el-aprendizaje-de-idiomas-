@@ -7,18 +7,20 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Boton } from '../src/ui/components/Boton';
 import { BarraProgreso } from '../src/ui/components/BarraProgreso';
 import { Pantalla } from '../src/ui/components/Pantalla';
+import { Encabezado } from '../src/ui/components/Encabezado';
+import { Flor } from '../src/ui/components/Flor';
+import { Etiqueta, Tarjeta } from '../src/ui/components/Piezas';
 import { useTextos } from '../src/ui/textos/useTextos';
 import { ArbolMadrono } from '../src/ui/arbol/ArbolMadrono';
-import { Sacuanjoche } from '../src/ui/arbol/Sacuanjoche';
 import { useProgreso } from '../src/features/progreso/store';
 import { useAulaCliente } from '../src/features/aula/cliente';
 import { lugarDePiko, progresoEtapa, progresoNivel } from '../src/core/progress/arbol';
-import { espacio, radio, texto } from '../src/ui/tokens';
+import { espacio, fuente, radio, texto } from '../src/ui/tokens';
 import { CANCIONES } from '../content/canciones';
 import { crearEstilos, useColor } from '../src/ui/tema';
 import { logroPorId } from '../src/core/logros/catalogo';
@@ -54,113 +56,115 @@ export default function Perfil() {
   const nivel = progresoNivel(total);
   const etapa = progresoEtapa(total);
 
+  const inicial = (nombre ?? '').trim().charAt(0).toUpperCase();
+
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <Text style={styles.titulo}>{nombre ?? 'Mi perfil'}</Text>
-
-        <View style={styles.tarjeta}>
-          <View style={styles.cielo}>
-            <ArbolMadrono sacuanjoches={total} ancho={150} />
-          </View>
-          <View style={styles.resumen}>
-            <View style={styles.fila}>
-              <Sacuanjoche tam={30} />
-              <Text style={styles.numero}>{total}</Text>
+        <Encabezado onVolver={() => router.back()} volver={t('comun.volver')}>
+          <View style={styles.yo}>
+            {/* Sin foto ni nombre, Piko le pone una flor de sacuanjoche. */}
+            <View style={styles.avatar}>
+              {inicial ? <Text style={styles.inicial}>{inicial}</Text> : <Flor tam={46} petalo={color.papel} />}
             </View>
-            <Text style={styles.frase}>
-              {total === 1 ? 'Has recolectado 1 sacuanjoche' : `Has recolectado ${total} sacuanjoches`}
+            <View style={styles.flex}>
+              <Text style={styles.nombre}>{nombre ?? 'Mi perfil'}</Text>
+              <Text style={styles.lugarCabecera}>
+                Nivel {nivel.nivel} · {lugarDePiko(nivel.nivel)}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.total}>
+            <Text style={styles.totalNumero}>{total}</Text>
+            <Text style={styles.totalTexto}>
+              {total === 1 ? 'sacuanjoche\nrecolectado' : 'sacuanjoches\nrecolectados'}
             </Text>
-            <Text style={styles.nivelGrande}>Nivel {nivel.nivel}</Text>
-            <Text style={styles.lugar}>{lugarDePiko(nivel.nivel)}</Text>
+            <View style={styles.flex} />
+            <Flor tam={38} petalo={color.papel} />
           </View>
-        </View>
+        </Encabezado>
 
-        <Pressable
-          onPress={() => router.push('/logros')}
-          accessibilityRole="button"
-          accessibilityLabel={t('logros.titulo')}
-          style={({ pressed }) => [styles.logros, pressed && styles.apretado]}
-        >
-          <View style={styles.filaEtiqueta}>
-            <Text style={styles.etiqueta}>{t('logros.titulo')}</Text>
-            <Text style={styles.cuenta}>›</Text>
+        <View style={styles.cuerpo}>
+          <Tarjeta onPress={() => router.push('/arbol')} style={styles.tarjeta} accessibilityLabel="Ver mi árbol">
+            <View style={styles.cielo}>
+              <ArbolMadrono sacuanjoches={total} ancho={130} />
+            </View>
+            <View style={styles.resumen}>
+              <Text style={styles.etapaNombre}>Tu madroño: {etapa.etapa.nombre}</Text>
+              <Text style={styles.ayuda}>
+                {etapa.siguiente
+                  ? `Con ${etapa.faltan} más llega a: ${etapa.siguiente.nombre}.`
+                  : etapa.etapa.descripcion}
+              </Text>
+              <BarraProgreso valor={etapa.fraccion} tono={color.verdeHoja} />
+              <Text style={styles.enlace}>Ver mi árbol ›</Text>
+            </View>
+          </Tarjeta>
+
+          <View style={styles.bloque}>
+            <View style={styles.filaEtiqueta}>
+              <Etiqueta>Siguiente nivel</Etiqueta>
+              <Text style={styles.cuenta}>
+                {nivel.hasta === null ? 'Nivel máximo' : `${total} / ${nivel.hasta}`}
+              </Text>
+            </View>
+            <BarraProgreso valor={nivel.fraccion} />
+            <Text style={styles.ayuda}>
+              {nivel.hasta === null
+                ? '¡Piko llegó a la cima del madroño!'
+                : `Faltan ${nivel.faltan} sacuanjoches para el nivel ${nivel.nivel + 1}.`}
+            </Text>
           </View>
-          <Text style={styles.trofeo}>🏆 {t('logros.desbloqueados', { n: logros.desbloqueados, total: logros.total })}</Text>
-          {logros.especiales.length > 0 && (
-            <View style={styles.especial}>
-              {logros.especiales.map((l) => (
-                <Insignia key={l.id} logro={l} desbloqueado tam={56} />
-              ))}
-              <View style={styles.especialTexto}>
-                <Text style={styles.especialTitulo}>⭐ {t('logros.especial_desbloqueado')}</Text>
-                <Text style={styles.especialNombre}>{logros.especiales.map((l) => l.nombre).join(' · ')}</Text>
+
+          <Tarjeta onPress={() => router.push('/logros')} style={styles.logros} accessibilityLabel={t('logros.titulo')}>
+            <View style={styles.filaEtiqueta}>
+              <Etiqueta>{t('logros.titulo')}</Etiqueta>
+              <Text style={styles.cuenta}>›</Text>
+            </View>
+            <Text style={styles.trofeo}>🏆 {t('logros.desbloqueados', { n: logros.desbloqueados, total: logros.total })}</Text>
+            {logros.especiales.length > 0 && (
+              <View style={styles.especial}>
+                {logros.especiales.map((l) => (
+                  <Insignia key={l.id} logro={l} desbloqueado tam={56} />
+                ))}
+                <View style={styles.especialTexto}>
+                  <Text style={styles.especialTitulo}>⭐ {t('logros.especial_desbloqueado')}</Text>
+                  <Text style={styles.especialNombre}>{logros.especiales.map((l) => l.nombre).join(' · ')}</Text>
+                </View>
               </View>
-            </View>
-          )}
-          {ultimos.length > 0 && (
-            <View style={styles.ultimos}>
-              {ultimos.map((l) => l && <Insignia key={l.id} logro={l} desbloqueado tam={52} />)}
-              <Text style={styles.ayuda}>{t('logros.ultimos')}</Text>
-            </View>
-          )}
-        </Pressable>
+            )}
+            {ultimos.length > 0 && (
+              <View style={styles.ultimos}>
+                {ultimos.map((l) => l && <Insignia key={l.id} logro={l} desbloqueado tam={52} />)}
+                <Text style={styles.ayuda}>{t('logros.ultimos')}</Text>
+              </View>
+            )}
+          </Tarjeta>
 
-        <View style={styles.bloque}>
-          <View style={styles.filaEtiqueta}>
-            <Text style={styles.etiqueta}>Siguiente nivel</Text>
-            <Text style={styles.cuenta}>
-              {nivel.hasta === null ? 'Nivel máximo' : `${total} / ${nivel.hasta}`}
-            </Text>
-          </View>
-          <BarraProgreso valor={nivel.fraccion} />
-          <Text style={styles.ayuda}>
-            {nivel.hasta === null
-              ? '¡Piko llegó a la cima del madroño!'
-              : `Faltan ${nivel.faltan} sacuanjoches para el nivel ${nivel.nivel + 1}.`}
-          </Text>
-        </View>
-
-        <View style={styles.bloque}>
-          <View style={styles.filaEtiqueta}>
-            <Text style={styles.etiqueta}>Tu madroño: {etapa.etapa.nombre}</Text>
-            <Text style={styles.cuenta}>
-              {etapa.siguiente ? `${total} / ${etapa.siguiente.desde}` : 'Florecido'}
-            </Text>
-          </View>
-          <BarraProgreso valor={etapa.fraccion} tono={color.verdeHoja} />
-          <Text style={styles.ayuda}>
-            {etapa.siguiente
-              ? `Con ${etapa.faltan} más llega a: ${etapa.siguiente.nombre}.`
-              : etapa.etapa.descripcion}
-          </Text>
-        </View>
-
-        <View style={styles.datos}>
-          <Dato valor={String(estado.lessons)} etiqueta="Lecciones" />
-          <Dato valor={String(estado.xp)} etiqueta="XP total" />
-          <Dato valor={String(estado.bestStreak)} etiqueta="Mejor racha" />
-        </View>
-
-        {CANCIONES.length > 0 && (
+          <Etiqueta>Lo que llevás</Etiqueta>
           <View style={styles.datos}>
-            <Dato
-              valor={`${CANCIONES.filter((c) => estado.cancionesCompletas.includes(c.id)).length}/${CANCIONES.length}`}
-              etiqueta="Canciones completadas"
-            />
+            <Dato valor={String(estado.lessons)} etiqueta="Lecciones" />
+            <Dato valor={String(estado.xp)} etiqueta="XP total" />
+            <Dato valor={String(estado.bestStreak)} etiqueta="Mejor racha" />
           </View>
-        )}
 
-        <View style={styles.acciones}>
-          <Boton ancho onPress={() => router.push('/arbol')}>
-            Ver mi árbol
-          </Boton>
-          <Boton ancho tono="papel" onPress={() => router.push('/mi-forma-de-aprender')}>
-            {t('portada.mi_forma')}
-          </Boton>
-          <Boton ancho tono="fantasma" onPress={() => router.back()}>
-            Volver
-          </Boton>
+          {CANCIONES.length > 0 && (
+            <View style={styles.datos}>
+              <Dato
+                valor={`${CANCIONES.filter((c) => estado.cancionesCompletas.includes(c.id)).length}/${CANCIONES.length}`}
+                etiqueta="Canciones completadas"
+              />
+            </View>
+          )}
+
+          <View style={styles.acciones}>
+            <Boton ancho tono="bosque" onPress={() => router.push('/arbol')}>
+              Ver mi árbol
+            </Boton>
+            <Boton ancho tono="papel" onPress={() => router.push('/mi-forma-de-aprender')}>
+              {t('portada.mi_forma')}
+            </Boton>
+          </View>
         </View>
       </ScrollView>
     </Pantalla>
@@ -178,53 +182,54 @@ function Dato({ valor, etiqueta }: { valor: string; etiqueta: string }) {
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { gap: espacio.xl, paddingBottom: espacio.xl },
-  titulo: { ...texto.display, color: color.verde },
-
-  tarjeta: {
+  contenido: { paddingBottom: espacio.xl },
+  flex: { flex: 1, minWidth: 0 },
+  yo: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: {
+    width: 78,
+    height: 78,
+    borderRadius: 24,
+    backgroundColor: color.verdePasto,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inicial: { fontFamily: fuente.titulo, fontSize: 36, color: color.verdeHondo },
+  nombre: { ...texto.titulo, color: color.papel },
+  lugarCabecera: { ...texto.chico, fontSize: 14, color: color.nube, marginTop: 4 },
+  total: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: espacio.md,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
+    gap: 12,
+    marginTop: espacio.lg + 4,
+    backgroundColor: color.verdeHondo,
     borderRadius: radio.lg,
-    padding: espacio.md,
+    paddingVertical: espacio.lg,
+    paddingHorizontal: espacio.lg + 2,
   },
+  totalNumero: { fontFamily: fuente.titulo, fontSize: 46, lineHeight: 50, color: color.verdePasto },
+  totalTexto: { fontFamily: fuente.titulo, fontSize: 15, lineHeight: 19, color: color.papel },
+
+  cuerpo: { paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2, gap: espacio.lg },
+  tarjeta: { flexDirection: 'row', alignItems: 'center', gap: espacio.md, padding: espacio.md + 2 },
   cielo: { backgroundColor: color.nube, borderRadius: radio.md, paddingTop: espacio.xs, overflow: 'hidden' },
-  resumen: { flex: 1, gap: espacio.xs },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
-  numero: { ...texto.display, color: color.verde },
-  frase: { ...texto.cuerpoFuerte, color: color.tinta },
-  nivelGrande: { ...texto.titulo, color: color.verdeBosque, marginTop: espacio.xs },
-  lugar: { ...texto.chico, color: color.tintaSuave },
+  resumen: { flex: 1, gap: espacio.sm },
+  etapaNombre: { fontFamily: fuente.titulo, fontSize: 18, lineHeight: 22, color: color.grafito },
+  enlace: { fontFamily: fuente.titulo, fontSize: 14, color: color.verde },
 
   bloque: { gap: espacio.sm },
-  filaEtiqueta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  etiqueta: { ...texto.etiqueta, color: color.tintaSuave, flexShrink: 1 },
-  cuenta: { ...texto.cuerpoFuerte, color: color.verde },
+  filaEtiqueta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cuenta: { fontFamily: fuente.titulo, fontSize: 16, color: color.verde },
   ayuda: { ...texto.chico, color: color.tintaSuave },
 
-  logros: {
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: color.borde,
-    borderRadius: radio.lg,
-    padding: espacio.md,
-    gap: espacio.sm,
-  },
-  apretado: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
-  trofeo: { ...texto.subtitulo, color: color.verde },
+  logros: { gap: espacio.sm, padding: espacio.lg },
+  trofeo: { fontFamily: fuente.titulo, fontSize: 19, lineHeight: 24, color: color.grafito },
   especial: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacio.md,
     backgroundColor: '#0B3D6E',
-    borderRadius: radio.md,
-    borderWidth: 2,
-    borderColor: '#F4C542',
-    padding: espacio.sm,
+    borderRadius: radio.lg,
+    padding: espacio.sm + 2,
   },
   especialTexto: { flex: 1 },
   especialTitulo: { ...texto.cuerpoFuerte, color: '#F4C542' },
@@ -235,14 +240,12 @@ const useEstilos = crearEstilos((color) => ({
   dato: {
     flex: 1,
     backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.md,
-    paddingVertical: espacio.md,
+    borderRadius: radio.lg,
+    paddingVertical: espacio.md + 2,
     alignItems: 'center',
   },
-  datoValor: { ...texto.titulo, color: color.verde },
+  datoValor: { fontFamily: fuente.titulo, fontSize: 26, lineHeight: 30, color: color.verde },
   datoEtiqueta: { ...texto.chico, color: color.tintaSuave },
 
-  acciones: { gap: espacio.md },
+  acciones: { gap: espacio.md, marginTop: espacio.sm },
 }));

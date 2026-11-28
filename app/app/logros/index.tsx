@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { Boton } from '../../src/ui/components/Boton';
 import { BarraProgreso } from '../../src/ui/components/BarraProgreso';
 import { Pantalla } from '../../src/ui/components/Pantalla';
+import { Encabezado } from '../../src/ui/components/Encabezado';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
 import { Insignia } from '../../src/ui/logros/Insignia';
 import { DetalleLogro } from '../../src/ui/logros/Detalle';
@@ -40,14 +41,15 @@ export default function MisLogros() {
 
   const lista = useMemo(() => logrosDe(estado), [estado]);
   const resumen = useMemo(() => resumenLogros(estado), [estado]);
-  const ancho = Math.min(width, 560) - espacio.xl * 2;
+  const ancho = Math.min(width, 560) - (espacio.lg + 2) * 2;
   const celda = Math.floor((ancho - espacio.sm * (COLUMNAS - 1)) / COLUMNAS);
 
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <Text style={styles.titulo}>{t('logros.titulo')}</Text>
+        <Encabezado onVolver={() => router.back()} volver={t('comun.volver')} antetitulo="Lo que ganaste jugando" titulo={t('logros.titulo')} />
 
+        <View style={styles.cuerpo}>
         <View style={styles.resumen}>
           <PikoMascota estado={resumen.desbloqueados > 0 ? 'alegre' : 'saludando'} tam={96} />
           <View style={styles.resumenTexto}>
@@ -58,7 +60,7 @@ export default function MisLogros() {
           </View>
         </View>
 
-        <Boton ancho tono="pico" onPress={() => router.push('/logros/canjear')}>
+        <Boton ancho tono="copete" onPress={() => router.push('/logros/canjear')}>
           {`🎟️  ${t('logros.canjear')}`}
         </Boton>
 
@@ -113,9 +115,7 @@ export default function MisLogros() {
           );
         })}
 
-        <Boton ancho tono="fantasma" onPress={() => router.back()}>
-          {t('comun.volver')}
-        </Boton>
+        </View>
       </ScrollView>
 
       {abierto && <DetalleLogro item={abierto} onCerrar={() => setAbierto(null)} />}
@@ -124,28 +124,26 @@ export default function MisLogros() {
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { gap: espacio.lg, paddingBottom: espacio.xl, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  titulo: { ...texto.display, color: color.verde },
+  contenido: { paddingBottom: espacio.xl },
+  cuerpo: { gap: espacio.lg, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2, maxWidth: 560, width: '100%', alignSelf: 'center' },
 
   resumen: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacio.md,
     backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.lg,
-    padding: espacio.md,
+    borderRadius: radio.xl,
+    padding: espacio.lg,
   },
   resumenTexto: { flex: 1, gap: espacio.sm },
-  trofeo: { ...texto.subtitulo, color: color.verde },
+  trofeo: { ...texto.subtitulo, color: color.grafito },
   ayuda: { ...texto.chico, color: color.tintaSuave },
   especial: { ...texto.cuerpoFuerte, color: '#1F6FB2' },
 
   seccion: { gap: espacio.xs },
-  seccionEspecial: { backgroundColor: '#0B3D6E', borderRadius: radio.lg, padding: espacio.md, borderWidth: 3, borderColor: '#F4C542' },
+  seccionEspecial: { backgroundColor: '#0B3D6E', borderRadius: radio.xl, padding: espacio.lg },
   cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  categoria: { ...texto.subtitulo, color: color.verde },
+  categoria: { ...texto.subtitulo, color: color.grafito },
   categoriaEspecial: { color: '#F4C542' },
   cuenta: { ...texto.cuerpoFuerte, color: color.tintaSuave },
   cuentaEspecial: { color: '#DDF1FC' },
@@ -158,16 +156,13 @@ const useEstilos = crearEstilos((color) => ({
     gap: 2,
     paddingVertical: espacio.sm,
     paddingHorizontal: espacio.xs,
-    borderRadius: radio.md,
-    borderWidth: 2,
-    borderColor: color.borde,
-    backgroundColor: '#F3EEE6',
-    borderBottomWidth: 4,
+    borderRadius: radio.lg,
+    backgroundColor: color.papelHondo,
   },
-  celdaGanada: { backgroundColor: color.blanco, borderColor: '#F0D79A' },
-  celdaEspecial: { backgroundColor: '#14528F', borderColor: '#F4C542' },
-  apretada: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
-  nombre: { ...texto.chico, fontFamily: 'Fredoka_600SemiBold', color: color.verde, textAlign: 'center', minHeight: 36 },
+  celdaGanada: { backgroundColor: color.blanco },
+  celdaEspecial: { backgroundColor: '#14528F' },
+  apretada: { transform: [{ scale: 0.96 }] },
+  nombre: { ...texto.chico, fontFamily: 'Fredoka_600SemiBold', color: color.grafito, textAlign: 'center', minHeight: 36 },
   nombreBloqueado: { color: color.tintaSuave },
   nombreEspecial: { color: '#FFFFFF' },
   progreso: { ...texto.chico, color: color.tintaSuave },

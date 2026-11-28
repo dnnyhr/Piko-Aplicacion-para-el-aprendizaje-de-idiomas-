@@ -132,3 +132,30 @@ test('el navegador puede preguntar antes de canjear (CORS)', async () => {
   assert.equal(res.status, 204);
   assert.match(res.headers.get('access-control-allow-methods'), /POST/);
 });
+
+test('un código abierto sirve para muchos, una vez cada uno, hasta el tope', async () => {
+  const codigo = 'PIKO-GDGM-7KQ2-M9XA';
+  const res = await llamar('/api/admin/codigos', {
+    method: 'POST',
+    token: TOKEN,
+    body: { lote: 'gdg-afiche', logro: 'piko-gdg-managua', codigos: [codigo], usos: 2 },
+  });
+  assert.equal(res.status, 201);
+  assert.equal((await canje(codigo)).status, 200);
+  assert.equal((await canje(codigo)).status, 200); // el mismo alumno lo vuelve a pedir
+  const beto = await canje(codigo, { alumno: 'beto', dispositivo: 'tel-2' });
+  assert.equal(beto.status, 200);
+  assert.equal((await beto.json()).logro, 'piko-gdg-managua');
+  assert.equal((await canje(codigo, { alumno: 'caro', dispositivo: 'tel-3' })).status, 409);
+  const lista = await (await llamar('/api/admin/codigos?lote=gdg-afiche', { token: TOKEN })).json();
+  assert.deepEqual([lista.codigos[0].usos, lista.codigos[0].usosMax], [2, 2]);
+});
+
+test('los usos de un código abierto tienen que tener sentido', async () => {
+  const res = await llamar('/api/admin/codigos', {
+    method: 'POST',
+    token: TOKEN,
+    body: { lote: 'gdg-afiche', logro: 'piko-gdg-managua', codigos: ['PIKO-GDGM-7KQ2-M9XA'], usos: 1 },
+  });
+  assert.equal(res.status, 422);
+});

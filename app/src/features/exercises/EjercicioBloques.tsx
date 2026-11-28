@@ -8,11 +8,10 @@
 
 import { ScrollView, Text, View } from 'react-native';
 import { Bloque } from '../../ui/components/Bloque';
-import { PikoMascota } from '../../ui/piko/PikoMascota';
-import { espacio, radio, texto } from '../../ui/tokens';
-import type { BuildItem } from '../../core/content/schema';
+import { espacio, fuente, radio, texto } from '../../ui/tokens';
+import { words, type BuildItem } from '../../core/content/schema';
 import { useTextos } from '../../ui/textos/useTextos';
-import { crearEstilos } from '../../ui/tema';
+import { crearEstilos, useColor } from '../../ui/tema';
 
 export interface EjercicioBloquesProps {
   item: BuildItem;
@@ -32,7 +31,12 @@ export function EjercicioBloques({
   revelado,
 }: EjercicioBloquesProps) {
   const styles = useEstilos();
+  const color = useColor();
   const { t } = useTextos();
+  // Cuántas faltan se ve sin contar: un punto por palabra de la oración.
+  const total = Math.max(1, words(item.target).length);
+  const faltan = Math.max(0, total - armado.length);
+
   const colocar = (indice: number) => {
     if (revelado || armado.includes(indice)) return;
     onArmado([...armado, indice]);
@@ -45,11 +49,17 @@ export function EjercicioBloques({
 
   return (
     <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-      <View style={styles.cabecera}>
-        <PikoMascota estado={revelado ? 'idle' : 'pensando'} tam={92} />
-        <View style={styles.enunciado}>
-          <Text style={styles.instruccion}>{t('ejercicio.arma_oracion')}</Text>
-          <Text style={styles.frase}>{item.gloss}</Text>
+      <View style={styles.enunciado}>
+        <Text style={styles.instruccion}>{t('ejercicio.arma_oracion')}</Text>
+        <Text style={styles.frase}>{item.gloss}</Text>
+      </View>
+
+      <View style={styles.cuenta} accessibilityLabel={faltan === 0 ? 'Ya está' : `Faltan ${faltan}`}>
+        <Text style={styles.cuentaTexto}>{faltan === 0 ? 'Ya está' : `Faltan ${faltan}`}</Text>
+        <View style={styles.puntos}>
+          {Array.from({ length: total }, (_, i) => (
+            <View key={i} style={[styles.punto, { backgroundColor: i < armado.length ? color.verdePasto : color.ranura }]} />
+          ))}
         </View>
       </View>
 
@@ -61,11 +71,7 @@ export function EjercicioBloques({
         ) : (
           <View style={styles.fichas}>
             {armado.map((indice, posicion) => (
-              <Bloque
-                key={`${indice}-${posicion}`}
-                disabled={revelado}
-                onPress={() => quitar(posicion)}
-              >
+              <Bloque key={`${indice}-${posicion}`} disabled={revelado} onPress={() => quitar(posicion)}>
                 {banco[indice] as string}
               </Bloque>
             ))}
@@ -90,27 +96,20 @@ export function EjercicioBloques({
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { paddingBottom: espacio.xxxl, gap: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  enunciado: { flex: 1, gap: espacio.xs },
-  instruccion: {
-    ...texto.chico,
-    color: color.tintaSuave,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  frase: { ...texto.titulo, color: color.grafito },
+  contenido: { paddingBottom: espacio.xl, gap: espacio.lg },
+  enunciado: { backgroundColor: color.papel, borderRadius: radio.xl - 2, paddingVertical: espacio.lg, paddingHorizontal: espacio.lg + 2, gap: espacio.sm },
+  instruccion: { ...texto.sello, color: color.tintaSuave },
+  frase: { ...texto.titulo, fontSize: 24, lineHeight: 28, color: color.grafito },
+  cuenta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: -espacio.xs },
+  cuentaTexto: { fontFamily: fuente.titulo, fontSize: 13.5, color: color.menta },
+  puntos: { flexDirection: 'row', gap: 5, flexWrap: 'wrap', flex: 1 },
+  punto: { width: 13, height: 13, borderRadius: 7 },
   renglon: {
-    minHeight: 108,
-    justifyContent: 'center',
-    borderTopWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: color.borde,
-    borderStyle: 'dashed',
-    borderRadius: radio.sm,
-    paddingVertical: espacio.md,
-    paddingHorizontal: espacio.sm,
+    minHeight: 122,
+    backgroundColor: color.verde,
+    borderRadius: radio.xl - 2,
+    padding: espacio.md + 2,
   },
-  pista: { ...texto.chico, color: color.tintaSuave, textAlign: 'center' },
-  fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.sm },
+  pista: { ...texto.cuerpo, color: color.menta, textAlign: 'center', marginTop: 'auto', marginBottom: 'auto' },
+  fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
 }));

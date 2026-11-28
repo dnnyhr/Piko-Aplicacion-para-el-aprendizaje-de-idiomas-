@@ -12,12 +12,13 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import { Boton } from '../../src/ui/components/Boton';
 import { Globo } from '../../src/ui/components/Globo';
 import { Pantalla } from '../../src/ui/components/Pantalla';
+import { Encabezado } from '../../src/ui/components/Encabezado';
+import { Follaje } from '../../src/ui/components/Follaje';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
 import { ContadorSacuanjoches } from '../../src/ui/arbol/ContadorSacuanjoches';
 import { Candado } from '../../src/ui/minijuegos/Iconos';
@@ -28,7 +29,7 @@ import { useNivelMusical } from '../../src/features/musica/useNivelMusical';
 import { MODO_ADMIN } from '../../src/features/musica/admin';
 import { cancionesAbiertas, NIVELES_CANCION, type Cancion } from '../../src/core/canciones/cancion';
 import { CANCIONES } from '../../content/canciones';
-import { espacio, labio, radio, texto } from '../../src/ui/tokens';
+import { espacio, radio, texto } from '../../src/ui/tokens';
 import { crearEstilos, useColor } from '../../src/ui/tema';
 
 /** El nivel anterior, para decir qué hace falta para abrir una canción. */
@@ -57,20 +58,16 @@ export default function Musica() {
   const nombreLengua = (c: Cancion) => t(`lengua.${c.lengua}`);
 
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <View style={styles.cabecera}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')} style={styles.redondo}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.tinta} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M15 5 L8 12 L15 19" />
-            </Svg>
-          </Pressable>
-          <Text style={styles.titulo} accessibilityRole="header">
-            {t('musica.titulo')}
-          </Text>
-          <ContadorSacuanjoches total={estado.sacuanjoches} onPress={() => router.push('/perfil')} />
-        </View>
-
+    <Pantalla acolchado={false} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.pagina} showsVerticalScrollIndicator={false}>
+        <Encabezado
+          onVolver={() => router.back()}
+          volver={t('comun.volver')}
+          antetitulo={total > 0 ? t('musica.completadas', { n: hechas, total }) : undefined}
+          titulo={t('musica.titulo')}
+          derecha={<ContadorSacuanjoches total={estado.sacuanjoches} onPress={() => router.push('/perfil')} />}
+        />
+        <View style={styles.contenido}>
         <View style={styles.escenario}>
           <View style={[styles.nota, { left: 18, top: 14 }]}>
             <Nota tam={22} tinte={color.verdeHoja} />
@@ -78,13 +75,16 @@ export default function Musica() {
           <View style={[styles.nota, { left: 120, top: 6 }]}>
             <Nota tam={16} tinte={color.copete} />
           </View>
-          <PikoMascota estado="saludando" tam={120} />
+          <Follaje capas={[{ color: color.hojaClara, alto: 30 }]} style={styles.follaje} />
+          <PikoMascota estado="saludando" tam={130} />
           <View style={styles.instrumentos}>
-            <Instrumento imagen="tambor" tam={56} fondo="transparent" />
-            <Instrumento imagen="marimba" tam={56} fondo="transparent" />
+            <Globo hacia="izquierda" style={styles.globo}>{t('musica.lema')}</Globo>
+            <View style={styles.filaInstrumentos}>
+              <Instrumento imagen="tambor" tam={52} fondo="transparent" />
+              <Instrumento imagen="marimba" tam={52} fondo="transparent" />
+            </View>
           </View>
         </View>
-        <Globo hacia="abajo">{t('musica.lema')}</Globo>
 
         {MODO_ADMIN && (
           <View style={styles.admin}>
@@ -92,7 +92,6 @@ export default function Musica() {
           </View>
         )}
 
-        {total > 0 && <Text style={styles.cuenta}>{t('musica.completadas', { n: hechas, total })}</Text>}
         {total > 0 && <Text style={styles.tuNivel}>{t('musica.tu_nivel', { nivel: t(`minijuegos.nivel_${nivel}`) })}</Text>}
 
         {total === 0 ? (
@@ -130,7 +129,7 @@ export default function Musica() {
                   </View>
                 </View>
                 {abierta ? (
-                  <Boton ancho onPress={() => router.push(`/musica/${c.id}` as Href)}>
+                  <Boton ancho tono={hecha ? 'verde' : 'bosque'} onPress={() => router.push(`/musica/${c.id}` as Href)}>
                     {hecha ? t('musica.repetir') : t('musica.comenzar')}
                   </Boton>
                 ) : (
@@ -148,25 +147,18 @@ export default function Musica() {
             );
           })
         )}
+        </View>
       </ScrollView>
     </Pantalla>
   );
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { flexGrow: 1, gap: espacio.lg, paddingBottom: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  redondo: {
-    width: 44,
-    height: 44,
-    borderRadius: radio.redondo,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titulo: { ...texto.titulo, flex: 1, color: color.verde },
+  pagina: { flexGrow: 1, paddingBottom: espacio.xl },
+  contenido: { gap: espacio.lg, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
+  follaje: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  globo: { maxWidth: 170 },
+  filaInstrumentos: { flexDirection: 'row', gap: espacio.xs },
   escenario: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -174,36 +166,31 @@ const useEstilos = crearEstilos((color) => ({
     gap: espacio.lg,
     backgroundColor: color.nube,
     borderRadius: radio.xl,
-    borderWidth: 2,
-    borderColor: color.borde,
+    overflow: 'hidden',
     paddingTop: espacio.lg,
-    paddingBottom: espacio.md,
+    paddingBottom: espacio.xs,
   },
   nota: { position: 'absolute' },
-  instrumentos: { gap: espacio.xs, marginBottom: espacio.sm },
+  instrumentos: { gap: espacio.md, marginBottom: espacio.xl, alignItems: 'flex-start' },
   admin: {
     gap: espacio.sm,
     backgroundColor: '#FFF1C9',
     borderRadius: radio.lg,
-    borderWidth: 2,
-    borderColor: color.pico,
     padding: espacio.md,
   },
   adminTexto: { ...texto.chico, color: '#5C3D02' },
   cuenta: { ...texto.cuerpoFuerte, color: color.verde, textAlign: 'center' },
-  tuNivel: { ...texto.chico, color: color.tinta, textAlign: 'center', marginTop: -espacio.sm },
+  tuNivel: { ...texto.chico, color: color.tintaSuave, textAlign: 'center' },
   grupo: { gap: espacio.md },
   grupoCabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.sm, marginTop: espacio.sm },
   grupoTitulo: { ...texto.subtitulo, color: color.grafito },
-  sello: { backgroundColor: color.verdePasto, borderRadius: radio.redondo, paddingHorizontal: espacio.sm, paddingVertical: 2 },
+  sello: { backgroundColor: color.verdePasto, borderRadius: radio.redondo, paddingHorizontal: 10, paddingVertical: 4 },
   selloTexto: { ...texto.etiqueta, fontSize: 11, color: color.verdeHondo },
   vacia: {
     alignItems: 'center',
     gap: espacio.sm,
     backgroundColor: color.blanco,
     borderRadius: radio.xl,
-    borderWidth: 2,
-    borderColor: color.borde,
     padding: espacio.xl,
   },
   vaciaTitulo: { ...texto.subtitulo, color: color.grafito, textAlign: 'center' },
@@ -211,14 +198,10 @@ const useEstilos = crearEstilos((color) => ({
   tarjeta: {
     gap: espacio.lg,
     backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
     borderRadius: radio.xl,
-    padding: espacio.lg,
+    padding: espacio.lg + 2,
   },
-  tarjetaCerrada: { backgroundColor: color.papelHondo, borderBottomWidth: 2 },
+  tarjetaCerrada: { backgroundColor: color.papelHondo },
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.lg },
   textos: { flex: 1, gap: 2 },
   nombre: { ...texto.subtitulo, color: color.grafito },

@@ -1,18 +1,16 @@
 /**
- * La voz de los minijuegos: la misma síntesis del sistema (`expo-speech`)
- * que usan los ejercicios de escucha, con la misma velocidad.
+ * La voz de los minijuegos: la misma de toda la app (`features/voz/hablar.ts`),
+ * con la mejor voz del sistema para cada lengua.
  *
  * Las palabras suenan en su lengua (inglés americano; el miskito con la voz
  * en español y el texto preparado). Las frases de Piko, con la voz en
  * español: si la app está en miskito, preparadas igual que una palabra.
  */
 
-import * as Speech from 'expo-speech';
+import { callarVoz, hablar } from '../voz/hablar';
 import { paraVozEspanola } from '../../core/content/voz';
 import type { Voz } from '../../core/minijuegos/rayuela';
 import type { IdiomaApp } from '../../ui/textos/traducir';
-
-const VELOCIDAD = 0.85;
 
 /** Cada `decir` nuevo invalida los avisos del anterior, que `stop` corta. */
 let turno = 0;
@@ -20,7 +18,7 @@ let turno = 0;
 /** Dice las voces una detrás de otra. `alTerminar` llega cuando calla. */
 export function decir(voces: readonly Voz[], alTerminar?: () => void): void {
   const mio = ++turno;
-  Speech.stop();
+  callarVoz();
   const cola = voces.filter((v) => v.texto.trim().length > 0);
   const fin = () => {
     if (mio === turno) alTerminar?.();
@@ -29,9 +27,9 @@ export function decir(voces: readonly Voz[], alTerminar?: () => void): void {
     if (mio !== turno) return;
     const v = cola[i];
     if (!v) return fin();
-    Speech.speak(v.texto, {
-      language: v.lang,
-      rate: VELOCIDAD,
+    // Las frases de Piko van en español; lo demás es una palabra que se aprende.
+    hablar(v.texto, v.lang, {
+      ritmo: v.lang.startsWith('es') ? 'frase' : 'palabra',
       onDone: () => siguiente(i + 1),
       onError: () => siguiente(i + 1),
       onStopped: fin,
@@ -42,7 +40,7 @@ export function decir(voces: readonly Voz[], alTerminar?: () => void): void {
 
 export function callar(): void {
   turno++;
-  Speech.stop();
+  callarVoz();
 }
 
 /** Lo que dice Piko, en la lengua de la app. */

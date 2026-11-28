@@ -1,6 +1,6 @@
 /**
- * La barra de avance de la ronda. Gorda, redonda y con un brillo arriba —
- * la que corona todas las pantallas de ejercicio.
+ * Una barra de avance plana y redonda, para el perfil y el árbol. Los
+ * ejercicios no la usan: ahí el avance va en la cinta del costado.
  */
 
 import { useEffect, useRef } from 'react';
@@ -13,13 +13,16 @@ export interface BarraProgresoProps {
   valor: number;
   alto?: number;
   tono?: string;
+  /** El color de la pista, para cuando va sobre verde. */
+  pista?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 export function BarraProgreso({
   valor,
-  alto = 16,
+  alto = 10,
   tono,
+  pista,
   style,
 }: BarraProgresoProps) {
   const styles = useEstilos();
@@ -43,11 +46,10 @@ export function BarraProgreso({
   });
 
   return (
-    <View style={[styles.pista, { height: alto, borderRadius: alto / 2 }, style]}>
+    <View style={[styles.pista, { height: alto, borderRadius: alto / 2 }, pista ? { backgroundColor: pista } : null, style]}>
       <Animated.View
         style={[styles.relleno, { width: ancho, backgroundColor: tono ?? color.barra, borderRadius: alto / 2 }]}
       >
-        {acotado > 0.06 && <View style={[styles.brillo, { borderRadius: alto / 4 }]} />}
       </Animated.View>
     </View>
   );

@@ -55,9 +55,9 @@ export interface InsigniaLogro {
   color: string;
   /**
    * `medalla` es la de todos. Las de eventos tienen su propio dibujo
-   * (`ui/logros/Insignia.tsx`); hoy, `hackathon`.
+   * (`ui/logros/Insignia.tsx`): `hackathon` y `gdg`.
    */
-  forma?: 'medalla' | 'hackathon';
+  forma?: 'medalla' | 'hackathon' | 'gdg';
 }
 
 export interface Logro {

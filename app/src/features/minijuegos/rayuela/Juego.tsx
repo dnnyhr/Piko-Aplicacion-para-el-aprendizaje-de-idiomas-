@@ -30,7 +30,7 @@ import { VerEscrito } from '../../instrucciones/VerEscrito';
 import { textoDelAudio } from '../../../core/preferencias/escrito';
 import { Tablero, type Casilla } from './Tablero';
 import { Globito } from '../../../ui/minijuegos/Iconos';
-import { espacio, fuente, labio, radio, texto } from '../../../ui/tokens';
+import { espacio, fuente, radio, texto } from '../../../ui/tokens';
 import { crearEstilos, useColor } from '../../../ui/tema';
 import { usePausaLogros } from '../../logros/store';
 
@@ -280,7 +280,7 @@ const useEstilos = crearEstilos((color) => ({
     borderRadius: radio.redondo,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
+    borderColor: color.contorno,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -290,7 +290,7 @@ const useEstilos = crearEstilos((color) => ({
     height: 18,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: color.bordeHondo,
+    borderColor: color.contorno,
     backgroundColor: 'rgba(255,255,255,0.7)',
   },
   cuadritoHecho: { backgroundColor: color.verdePasto, borderColor: '#7BA22C' },
@@ -317,9 +317,9 @@ const useEstilos = crearEstilos((color) => ({
     gap: espacio.md,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
+    borderColor: color.contorno,
+    borderBottomWidth: 2,
+    borderBottomColor: color.contorno,
     borderRadius: radio.lg,
     paddingHorizontal: espacio.lg,
     paddingVertical: espacio.md,
@@ -327,7 +327,7 @@ const useEstilos = crearEstilos((color) => ({
   dibujo: {
     width: 64,
     height: 64,
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     backgroundColor: color.papel,
     alignItems: 'center',
     justifyContent: 'center',
@@ -343,9 +343,7 @@ const useEstilos = crearEstilos((color) => ({
     height: 50,
     borderRadius: radio.redondo,
     backgroundColor: color.cieloHondo,
-    borderBottomWidth: labio.normal,
-    borderBottomColor: '#1F7FB0',
-    alignItems: 'center',
+        alignItems: 'center',
     justifyContent: 'center',
   },
   parlanteGrande: { width: 60, height: 60 },

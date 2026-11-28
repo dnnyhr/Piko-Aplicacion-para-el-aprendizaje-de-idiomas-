@@ -1,11 +1,13 @@
 /**
  * Sistema de diseño de Piko.
  *
- * La paleta y las tipografías vienen tal cual de la landing (`web/index.html`),
- * para que el sitio y la app se vean como la misma cosa. La gramática visual
- * es la de Duolingo: superficies planas, bordes redondos generosos, y botones
- * con un "labio" inferior más oscuro que se hunde al presionarse — nada de
- * degradados ni sombras difusas, que además cuestan caro en gama baja.
+ * La paleta y las tipografías vienen de la landing (`web/index.html`) y del
+ * manual de marca. La gramática visual sale de la pintura primitivista de
+ * Solentiname y de las casas pintadas del Caribe: color plano saturado,
+ * profundidad en capas (verde hondo atrás, follaje redondeado al pie, papel
+ * adelante, que es lo que se toca) y un color por lengua. Superficies planas
+ * de esquinas suaves, sin labios, degradados ni sombras difusas — que además
+ * cuestan caro en gama baja.
  */
 
 export const color = {
@@ -46,6 +48,22 @@ export const color = {
   labioPico: '#C08417',
   tintaCielo: '#0B3D57',
   tintaPico: '#5C3D02',
+
+  // El rediseño: tintas sobre verde hondo, follaje y los colores de cada lengua
+  menta: '#8FD3B0',
+  hojaClara: '#DCE9BE',
+  ranura: '#1C5A3F',
+  tintaBosque: '#37634A',
+  copeteSuave: '#FBE7DA',
+  copeteHondo: '#C25E14',
+  coral: '#C75B7A',
+  coralSuave: '#F6E3EA',
+  ambarHondo: '#8F5A12',
+  cieloTinta: '#1D6FA5',
+  /** Sólo en las pantallas del maestro: el niño nunca ve rojo. */
+  alerta: '#B3261E',
+  /** El borde de las tarjetas: invisible en lo normal, oscuro con alto contraste. */
+  contorno: 'transparent',
 
   // Lo que cambia de rol con el alto contraste
   barra: '#97C137',
@@ -106,6 +124,19 @@ export const colorContraste: Paleta = {
   tintaCielo: '#00212F',
   tintaPico: '#2B1C00',
 
+  menta: '#D6F7E6',
+  hojaClara: '#C9DDA0',
+  ranura: '#0A4530',
+  tintaBosque: '#D6F7E6',
+  copeteSuave: '#FFE3D0',
+  copeteHondo: '#8F3600',
+  coral: '#8A2546',
+  coralSuave: '#FBE0EA',
+  ambarHondo: '#5C3D02',
+  cieloTinta: '#0B4F7A',
+  alerta: '#8C0F0A',
+  contorno: '#16241D',
+
   barra: '#0A4530',
   bordeElegido: '#0B4F7A',
 
@@ -132,7 +163,8 @@ export const radio = {
   sm: 10,
   md: 16,
   lg: 20,
-  xl: 28,
+  xl: 24,
+  xxl: 30,
   redondo: 999,
 } as const;
 
@@ -146,22 +178,32 @@ export const fuente = {
 } as const;
 
 export const texto = {
-  display: { fontFamily: fuente.tituloFuerte, fontSize: 32, lineHeight: 36 },
-  titulo: { fontFamily: fuente.titulo, fontSize: 24, lineHeight: 29 },
+  display: { fontFamily: fuente.titulo, fontSize: 32, lineHeight: 36, letterSpacing: -0.3 },
+  titulo: { fontFamily: fuente.titulo, fontSize: 26, lineHeight: 30 },
   subtitulo: { fontFamily: fuente.titulo, fontSize: 19, lineHeight: 24 },
   cuerpo: { fontFamily: fuente.cuerpo, fontSize: 16, lineHeight: 24 },
   cuerpoFuerte: { fontFamily: fuente.cuerpoFuerte, fontSize: 16, lineHeight: 24 },
   chico: { fontFamily: fuente.cuerpo, fontSize: 13, lineHeight: 18 },
   etiqueta: {
-    fontFamily: fuente.boton,
-    fontSize: 13,
-    letterSpacing: 1.2,
+    fontFamily: fuente.cuerpoMedio,
+    fontSize: 12,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase' as const,
+  },
+  /** El sobretítulo en pastilla: «Sin internet · sin datos». */
+  sello: {
+    fontFamily: fuente.titulo,
+    fontSize: 11,
+    letterSpacing: 1.6,
     textTransform: 'uppercase' as const,
   },
 } as const;
 
-/** Grosor del labio inferior que le da volumen a botones y tarjetas. */
-export const labio = { normal: 4, chico: 3 } as const;
+/**
+ * Grosor del labio inferior. El rediseño lo quitó: todo es plano y lo que se
+ * toca se achica un poco al presionarse. Queda en cero para el código viejo.
+ */
+export const labio = { normal: 0, chico: 0 } as const;
 
 /** Duraciones de animación. Cortas: la app tiene que sentirse instantánea. */
 export const tiempo = { rapido: 120, normal: 200, lento: 380 } as const;

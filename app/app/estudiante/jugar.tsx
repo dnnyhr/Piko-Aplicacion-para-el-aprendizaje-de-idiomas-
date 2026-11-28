@@ -12,6 +12,9 @@ import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Boton } from '../../src/ui/components/Boton';
 import { Globo } from '../../src/ui/components/Globo';
+import { Follaje } from '../../src/ui/components/Follaje';
+import { Etiqueta, Pastilla } from '../../src/ui/components/Piezas';
+import { FinRonda } from '../../src/features/exercises/FinRonda';
 import { Pantalla } from '../../src/ui/components/Pantalla';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
 import { elegir } from '../../src/ui/piko/frases';
@@ -19,14 +22,14 @@ import { useTextos } from '../../src/ui/textos/useTextos';
 import { Runner, type ResultadoRonda } from '../../src/features/exercises/Runner';
 import { useAulaCliente } from '../../src/features/aula/cliente';
 import { useProgreso } from '../../src/features/progreso/store';
-import { RecompensaLeccion } from '../../src/features/arbol/RecompensaLeccion';
 import { ContadorSacuanjoches } from '../../src/ui/arbol/ContadorSacuanjoches';
 import { recompensaEntre, type Recompensa } from '../../src/core/progress/arbol';
-import { espacio, radio, texto } from '../../src/ui/tokens';
-import { crearEstilos } from '../../src/ui/tema';
+import { espacio, fuente, radio, texto } from '../../src/ui/tokens';
+import { crearEstilos, useColor } from '../../src/ui/tema';
 
 export default function Jugar() {
   const styles = useEstilos();
+  const color = useColor();
   const router = useRouter();
   const { items, roster, studentId, conexion, board, reintentaEnMs } = useAulaCliente();
   const responder = useAulaCliente((s) => s.responder);
@@ -81,97 +84,111 @@ export default function Jugar() {
   if (resultado) {
     const bien = resultado.aciertos / Math.max(1, resultado.respondidas) >= 0.7;
     const miFila = board.find((b) => b.studentId === studentId);
+    const frase = recompensa?.crecioArbol
+      ? elegir(frases('piko.arbol_crece'))
+      : recompensa?.subioNivel
+        ? elegir(frases('piko.subir_nivel'))
+        : bien
+          ? elegir(frases('piko.fin_bien'))
+          : elegir(frases('piko.fin_normal'));
 
     return (
-      <Pantalla>
-        <ScrollView contentContainerStyle={styles.fin} showsVerticalScrollIndicator={false}>
-          {recompensa ? (
-            <>
-              <Globo hacia="abajo">
-                {recompensa.crecioArbol
-                  ? elegir(frases('piko.arbol_crece'))
-                  : recompensa.subioNivel
-                    ? elegir(frases('piko.subir_nivel'))
-                    : bien
-                      ? elegir(frases('piko.fin_bien'))
-                      : elegir(frases('piko.fin_normal'))}
-              </Globo>
-              <RecompensaLeccion recompensa={recompensa} />
-            </>
-          ) : (
-            <>
-              <PikoMascota estado={bien ? 'celebrando' : 'alegre'} tam={170} />
-              <Globo hacia="abajo">{bien ? elegir(frases('piko.fin_bien')) : elegir(frases('piko.fin_normal'))}</Globo>
-            </>
-          )}
-
-          <View style={styles.marcador}>
-            <Dato valor={`${resultado.aciertos}/${resultado.respondidas}`} etiqueta={t('jugar.esta_ronda')} />
-            <Dato valor={String(estado.xp)} etiqueta={t('comun.xp_total')} />
-            <Dato valor={String(miFila?.correct ?? estado.correct)} etiqueta={t('jugar.en_la_clase')} />
-          </View>
-
-          {board.length > 1 && (
-            <View style={styles.tabla}>
-              <Text style={styles.instruccion}>{t('comun.como_va_la_clase')}</Text>
-              {board.slice(0, 8).map((fila, i) => (
-                <View
-                  key={fila.studentId}
-                  style={[styles.filaTabla, fila.studentId === studentId && styles.filaMia]}
-                >
-                  <Text style={styles.puesto}>{i + 1}</Text>
-                  <Text style={styles.nombreTabla}>{fila.nombre}</Text>
-                  <Text style={styles.cuentaTabla}>{fila.correct}</Text>
-                </View>
-              ))}
+      <FinRonda
+        sello="Ronda terminada · en clase"
+        aciertos={resultado.aciertos}
+        total={resultado.respondidas}
+        frase={frase}
+        recompensa={recompensa}
+        extra={
+          <>
+            <View style={styles.marcador}>
+              <Dato valor={String(estado.xp)} etiqueta={t('comun.xp_total')} />
+              <Dato valor={String(miFila?.correct ?? estado.correct)} etiqueta={t('jugar.en_la_clase')} />
             </View>
-          )}
-
-          <Text style={styles.esperando}>{elegir(frases('piko.esperando'))}</Text>
-
-          <Boton
-            ancho
-            tono="papel"
-            onPress={() => {
-              limpiarRonda();
-              setResultado(null);
-            }}
-          >
-            {t('jugar.esperar_ronda')}
-          </Boton>
-        </ScrollView>
-      </Pantalla>
+            {board.length > 1 && (
+              <View style={styles.tabla}>
+                <Etiqueta tinta={color.verdePasto}>{t('comun.como_va_la_clase')}</Etiqueta>
+                {board.slice(0, 8).map((fila, i) => (
+                  <View key={fila.studentId} style={[styles.filaTabla, fila.studentId === studentId && styles.filaMia]}>
+                    <Text style={[styles.puesto, fila.studentId === studentId && styles.tintaMia]}>{i + 1}</Text>
+                    <Text style={[styles.nombreTabla, fila.studentId === studentId && styles.tintaMia]}>{fila.nombre}</Text>
+                    <Text style={[styles.cuentaTabla, fila.studentId === studentId && styles.tintaMia]}>{fila.correct}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        }
+      >
+        <Boton
+          ancho
+          tono="verde"
+          onPress={() => {
+            limpiarRonda();
+            setResultado(null);
+          }}
+        >
+          {t('jugar.esperar_ronda')}
+        </Boton>
+      </FinRonda>
     );
   }
 
+  // La espera la llena Piko, no un reloj.
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} fondo={color.verdePasto} arriba={color.verdeHondo}>
       <View style={styles.espera}>
-        <PikoMascota estado={desconectado ? 'dormido' : 'idle'} tam={170} />
-        <Globo hacia="abajo">
-          {desconectado ? t('jugar.se_corto') : elegir(frases('piko.esperando'))}
-        </Globo>
+        <View style={styles.esperaArriba}>
+          <Pastilla fondo={color.verde} tinta={color.verdePasto} grande>
+            {desconectado ? t('jugar.sin_senal') : 'Ya estás dentro'}
+          </Pastilla>
+          <Text style={styles.esperaTitulo}>{yo ? yo.nombre : 'Ya estás dentro'}</Text>
+          <Text style={styles.esperaTexto}>
+            {desconectado ? t('jugar.se_corto') : 'El maestro arranca la ronda en un momento. No cierres la app.'}
+          </Text>
 
-        {yo && (
-          <View style={styles.credencial}>
-            <Text style={styles.credencialNombre}>{yo.nombre}</Text>
-            <Text style={styles.credencialXp}>
-              {t('comun.xp_correctas', { xp: estado.xp, correctas: estado.correct, respondidas: estado.answered })}
-            </Text>
-            <ContadorSacuanjoches total={estado.sacuanjoches} onPress={() => router.push('/perfil')} />
-          </View>
-        )}
+          {yo && (
+            <View style={styles.credencial}>
+              <View style={styles.credencialFila}>
+                <View style={[styles.latido, { backgroundColor: desconectado ? color.pico : color.verdePasto }]} />
+                <Text style={styles.credencialEtiqueta}>{desconectado ? t('jugar.sin_senal') : 'Conectado'}</Text>
+                <View style={styles.flex} />
+                <ContadorSacuanjoches total={estado.sacuanjoches} onPress={() => router.push('/perfil')} />
+              </View>
+              <Text style={styles.credencialXp}>
+                {t('comun.xp_correctas', { xp: estado.xp, correctas: estado.correct, respondidas: estado.answered })}
+              </Text>
+            </View>
+          )}
+        </View>
 
-        <Boton
-          ancho
-          tono="fantasma"
-          onPress={() => {
-            salir();
-            router.replace('/');
-          }}
-        >
-          {t('jugar.salir')}
-        </Boton>
+        <View style={styles.escena}>
+          <Follaje
+            capas={[
+              { color: color.verde, alto: 48, base: 120 },
+              { color: color.verdeBosque, alto: 44, base: 70 },
+              { color: color.verdePasto, alto: 76 },
+            ]}
+            style={styles.follaje}
+          />
+          <PikoMascota estado={desconectado ? 'dormido' : 'idle'} tam={200} style={styles.piko} />
+          <Globo hacia="derecha" style={styles.globo}>
+            {desconectado ? t('jugar.se_corto') : elegir(frases('piko.esperando'))}
+          </Globo>
+        </View>
+
+        <View style={styles.pie}>
+          <Boton
+            ancho
+            tono="hondo"
+            onPress={() => {
+              salir();
+              router.replace('/');
+            }}
+          >
+            {t('jugar.salir')}
+          </Boton>
+        </View>
       </View>
     </Pantalla>
   );
@@ -188,61 +205,49 @@ function Dato({ valor, etiqueta }: { valor: string; etiqueta: string }) {
 }
 
 const useEstilos = crearEstilos((color) => ({
-  raiz: { flex: 1, backgroundColor: color.papel },
+  raiz: { flex: 1, backgroundColor: color.verdeHondo },
   cintaCaida: { backgroundColor: color.intentoFondo, paddingVertical: espacio.sm },
   cintaTexto: { ...texto.chico, color: color.intentoTinta, textAlign: 'center' },
+  flex: { flex: 1 },
 
-  espera: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espacio.lg },
-  credencial: {
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.md,
-    paddingVertical: espacio.md,
-    paddingHorizontal: espacio.xl,
-    alignItems: 'center',
-    gap: espacio.xs,
-  },
-  credencialNombre: { ...texto.titulo, color: color.verde },
-  credencialXp: { ...texto.chico, color: color.tintaSuave },
+  espera: { flex: 1, backgroundColor: color.verdeHondo },
+  esperaArriba: { paddingHorizontal: espacio.xl - 4, paddingTop: espacio.xl },
+  esperaTitulo: { ...texto.display, fontSize: 31, lineHeight: 35, color: color.papel, marginTop: 14 },
+  esperaTexto: { ...texto.cuerpo, color: color.nube, marginTop: espacio.sm },
+  credencial: { marginTop: espacio.xl - 2, backgroundColor: color.verde, borderRadius: radio.xl - 2, padding: espacio.lg, gap: espacio.sm },
+  credencialFila: { flexDirection: 'row', alignItems: 'center', gap: espacio.sm },
+  latido: { width: 9, height: 9, borderRadius: 5 },
+  credencialEtiqueta: { ...texto.etiqueta, color: color.verdePasto },
+  credencialXp: { ...texto.chico, color: color.menta },
+  escena: { flex: 1, minHeight: 300, justifyContent: 'flex-end' },
+  follaje: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  piko: { position: 'absolute', right: 10, bottom: 26 },
+  globo: { position: 'absolute', left: espacio.lg + 2, bottom: 170, maxWidth: 180 },
+  pie: { backgroundColor: color.verdePasto, paddingHorizontal: espacio.xl - 4, paddingBottom: espacio.md },
 
-  fin: { alignItems: 'center', gap: espacio.lg, paddingBottom: espacio.xl },
   marcador: { flexDirection: 'row', gap: espacio.md },
   dato: {
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.md,
+    flex: 1,
+    backgroundColor: color.verdeHondo,
+    borderRadius: radio.lg,
     paddingVertical: espacio.md,
-    paddingHorizontal: espacio.lg,
     alignItems: 'center',
-    minWidth: 92,
   },
-  datoValor: { ...texto.titulo, color: color.verde },
-  datoEtiqueta: { ...texto.chico, color: color.tintaSuave },
+  datoValor: { ...texto.titulo, color: color.verdePasto },
+  datoEtiqueta: { ...texto.chico, color: color.menta },
 
-  tabla: { alignSelf: 'stretch', gap: espacio.xs },
-  instruccion: {
-    ...texto.chico,
-    color: color.tintaSuave,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
+  tabla: { alignSelf: 'stretch', gap: 6, backgroundColor: color.verdeHondo, borderRadius: radio.xl - 2, padding: espacio.lg },
   filaTabla: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacio.md,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.sm,
+    borderRadius: radio.md - 4,
     paddingVertical: espacio.sm,
     paddingHorizontal: espacio.md,
   },
-  filaMia: { borderColor: color.verdePasto, backgroundColor: color.aciertoFondo },
-  puesto: { ...texto.chico, color: color.tintaSuave, width: 18 },
-  nombreTabla: { ...texto.cuerpoFuerte, color: color.grafito, flex: 1 },
-  cuentaTabla: { ...texto.cuerpoFuerte, color: color.verde },
-
-  esperando: { ...texto.cuerpo, color: color.tintaSuave, textAlign: 'center' },
+  filaMia: { backgroundColor: color.verdePasto },
+  tintaMia: { color: color.verdeHondo },
+  puesto: { fontFamily: fuente.titulo, fontSize: 14, color: color.menta, width: 18 },
+  nombreTabla: { ...texto.cuerpoFuerte, color: color.papel, flex: 1 },
+  cuentaTabla: { fontFamily: fuente.titulo, fontSize: 16, color: color.verdePasto },
 }));

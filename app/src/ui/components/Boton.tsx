@@ -1,29 +1,31 @@
 /**
  * El botón de Piko.
  *
- * Plano, con un labio inferior más oscuro que le da volumen sin sombras
- * difusas. Al presionarse el labio se achica y el botón baja: la misma
- * mecánica táctil que hace que los botones de Duolingo se sientan físicos,
- * y que en gama baja no cuesta nada porque no hay blur de por medio.
+ * Plano y grande: 58px de alto, esquinas de 18 y la letra de los títulos. No
+ * tiene labio ni sombra; al presionarse se achica un poco. Hay un solo acento
+ * por pantalla: el naranja del copete es la acción del momento («Entrar»,
+ * «Seguir»), el verde pasto lo que celebra o arranca.
  */
 
 import { useRef, type ReactNode } from 'react';
-import {
-  Animated,
-  Pressable,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { color as colorNormal, colorContraste, espacio, fuente, labio, radio, type Paleta } from '../tokens';
+import { Animated, Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { color as colorNormal, colorContraste, espacio, fuente, radio, type Paleta } from '../tokens';
 import { crearEstilos, useColor, useEscalaTexto } from '../tema';
 
-export type TonoBoton = 'verde' | 'cielo' | 'papel' | 'fantasma' | 'pico';
+/**
+ * - `copete`: la acción principal, naranja.
+ * - `verde`: verde pasto con tinta honda.
+ * - `bosque`: verde de marca con tinta papel.
+ * - `hondo`: verde hondo, para los secundarios sobre verde.
+ * - `cielo`, `pico`: los de color.
+ * - `papel`: blanco sobre papel.
+ * - `fantasma` y `claro`: sólo texto, sobre papel o sobre verde.
+ * - `apagado`: el que todavía no se puede tocar, sobre verde hondo.
+ */
+export type TonoBoton = 'copete' | 'verde' | 'bosque' | 'hondo' | 'cielo' | 'papel' | 'fantasma' | 'claro' | 'pico' | 'apagado';
 
 interface Tono {
   fondo: string;
-  labio: string;
   texto: string;
   borde?: string;
 }
@@ -32,16 +34,16 @@ function tonos(color: Paleta): Record<TonoBoton, Tono> {
   // Con alto contraste todo botón lleva borde: se distingue aunque no se vea el color.
   const borde = color === colorContraste ? color.borde : undefined;
   return {
-    verde: { fondo: color.verdePasto, labio: color.labioVerde, texto: color.verdeHondo, borde },
-    cielo: { fondo: color.cielo, labio: color.cieloHondo, texto: color.tintaCielo, borde },
-    pico: { fondo: color.pico, labio: color.labioPico, texto: color.tintaPico, borde },
-    papel: {
-      fondo: color.blanco,
-      labio: color.bordeHondo,
-      texto: color.verde,
-      borde: color.borde,
-    },
-    fantasma: { fondo: 'transparent', labio: 'transparent', texto: color.tintaSuave, borde },
+    copete: { fondo: color.copete, texto: color.papel, borde },
+    verde: { fondo: color.verdePasto, texto: color.verdeHondo, borde },
+    bosque: { fondo: color.verde, texto: color.papel, borde },
+    hondo: { fondo: color.verdeHondo, texto: color.papel, borde },
+    cielo: { fondo: color.cielo, texto: color.tintaCielo, borde },
+    pico: { fondo: color.pico, texto: color.tintaPico, borde },
+    papel: { fondo: color.blanco, texto: color.grafito, borde },
+    fantasma: { fondo: 'transparent', texto: color.tintaSuave },
+    claro: { fondo: 'transparent', texto: color.menta },
+    apagado: { fondo: color.verde, texto: color === colorContraste ? color.menta : '#5B8A6F', borde },
   };
 }
 
@@ -71,84 +73,65 @@ export function Boton({
   style,
 }: BotonProps) {
   const styles = useEstilos();
-  const hundido = useRef(new Animated.Value(0)).current;
+  const escalaPresion = useRef(new Animated.Value(1)).current;
   const color = useColor();
   const t = TONOS[color === colorContraste ? 'contraste' : 'normal'][tono];
   const escala = useEscalaTexto();
-  const alto = chico ? labio.chico : labio.normal;
+  const soloTexto = tono === 'fantasma' || tono === 'claro';
 
   const mover = (hacia: number) =>
-    Animated.timing(hundido, {
-      toValue: hacia,
-      duration: 60,
-      useNativeDriver: true,
-    }).start();
-
-  const translateY = hundido.interpolate({ inputRange: [0, 1], outputRange: [0, alto] });
+    Animated.timing(escalaPresion, { toValue: hacia, duration: 90, useNativeDriver: true }).start();
 
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
-      onPressIn={() => !disabled && mover(1)}
-      onPressOut={() => mover(0)}
+      onPressIn={() => !disabled && mover(0.97)}
+      onPressOut={() => mover(1)}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       style={[ancho && styles.ancho, style]}
     >
-      {/* El labio vive detrás; el cuerpo se desliza sobre él al presionar. */}
-      <View style={[styles.labio, { backgroundColor: t.labio, paddingBottom: alto }]}>
-        <Animated.View
-          style={[
-            styles.cuerpo,
-            {
-              backgroundColor: t.fondo,
-              transform: [{ translateY }],
-              paddingVertical: chico ? espacio.sm + 2 : espacio.md + 2,
-              opacity: disabled ? 0.45 : 1,
-            },
-            t.borde ? { borderWidth: 2, borderColor: t.borde } : null,
-          ]}
+      <Animated.View
+        style={[
+          styles.cuerpo,
+          chico ? styles.cuerpoChico : null,
+          soloTexto ? styles.cuerpoTexto : null,
+          {
+            backgroundColor: t.fondo,
+            opacity: disabled && tono !== 'apagado' ? 0.45 : 1,
+            transform: [{ scale: escalaPresion }],
+          },
+          t.borde ? { borderWidth: 2, borderColor: t.borde } : null,
+        ]}
+      >
+        {icono}
+        <Text
+          numberOfLines={escala > 1 ? 2 : 1}
+          style={[chico ? styles.textoChico : soloTexto ? styles.textoFantasma : styles.texto, { color: t.texto }]}
         >
-          {icono}
-          <Text
-            numberOfLines={escala > 1 ? 2 : 1}
-            style={[chico ? styles.textoChico : styles.texto, { color: t.texto }]}
-          >
-            {children}
-          </Text>
-        </Animated.View>
-      </View>
+          {children}
+        </Text>
+      </Animated.View>
     </Pressable>
   );
 }
 
-const useEstilos = crearEstilos((color) => ({
+const useEstilos = crearEstilos(() => ({
   ancho: { alignSelf: 'stretch' },
-  labio: { borderRadius: radio.md },
   cuerpo: {
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     paddingHorizontal: espacio.xl,
+    paddingVertical: espacio.md,
     flexDirection: 'row',
     gap: espacio.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 58,
   },
-  texto: {
-    fontFamily: fuente.boton,
-    fontSize: 16,
-    letterSpacing: 0.6,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    flexShrink: 1,
-  },
-  textoChico: {
-    fontFamily: fuente.boton,
-    fontSize: 14,
-    letterSpacing: 0.6,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    flexShrink: 1,
-  },
+  cuerpoChico: { minHeight: 44, borderRadius: radio.md - 2, paddingHorizontal: espacio.lg, paddingVertical: espacio.sm },
+  cuerpoTexto: { minHeight: 44 },
+  texto: { fontFamily: fuente.titulo, fontSize: 19, lineHeight: 24, textAlign: 'center', flexShrink: 1 },
+  textoChico: { fontFamily: fuente.titulo, fontSize: 15, lineHeight: 19, textAlign: 'center', flexShrink: 1 },
+  textoFantasma: { fontFamily: fuente.cuerpoMedio, fontSize: 15, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
 }));

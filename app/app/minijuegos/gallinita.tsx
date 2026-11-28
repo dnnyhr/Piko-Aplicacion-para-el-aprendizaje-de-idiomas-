@@ -98,29 +98,27 @@ export default function Gallinita() {
   if (fase === 'fin' && final) {
     const p = final.partida;
     return (
-      <Pantalla>
-        <FinPartida
-          recompensa={final.recompensa}
-          repetida={final.repetida}
-          titulo={final.titulo}
-          explicacionSinFlores={t('gallinita.sin_flores_explica', { n: MINIMO_FLORES, total: RONDAS })}
-          datos={[
-            { valor: `${p.aciertos}/${p.respondidas}`, etiqueta: t('gallinita.aciertos') },
-            { valor: String(p.mejorRacha), etiqueta: t('gallinita.mejor_racha') },
-            { valor: String(p.puntos), etiqueta: t('gallinita.puntos') },
-          ]}
-          textoReintentar={t('gallinita.jugar_otra_vez')}
-          textoOtra={t('gallinita.otra_partida')}
-          onReintentar={empezar}
-          onOtra={() => setFase('elegir')}
-          onVerArbol={() => router.push('/arbol')}
-        />
-      </Pantalla>
+      <FinPartida
+        recompensa={final.recompensa}
+        repetida={final.repetida}
+        titulo={final.titulo}
+        explicacionSinFlores={t('gallinita.sin_flores_explica', { n: MINIMO_FLORES, total: RONDAS })}
+        datos={[
+          { valor: `${p.aciertos}/${p.respondidas}`, etiqueta: t('gallinita.aciertos') },
+          { valor: String(p.mejorRacha), etiqueta: t('gallinita.mejor_racha') },
+          { valor: String(p.puntos), etiqueta: t('gallinita.puntos') },
+        ]}
+        textoReintentar={t('gallinita.jugar_otra_vez')}
+        textoOtra={t('gallinita.otra_partida')}
+        onReintentar={empezar}
+        onOtra={() => setFase('elegir')}
+        onVerArbol={() => router.push('/arbol')}
+      />
     );
   }
 
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ElegirPartida
         {...juego.eleccion}
         actividad="gallinita"

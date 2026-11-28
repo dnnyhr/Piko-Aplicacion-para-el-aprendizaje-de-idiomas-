@@ -55,7 +55,7 @@ import {
 import { callar, decir, vozDePiko } from '../voz';
 import { VerEscrito } from '../../instrucciones/VerEscrito';
 import { textoDelAudio } from '../../../core/preferencias/escrito';
-import { espacio, fuente, labio, radio, texto } from '../../../ui/tokens';
+import { espacio, fuente, radio, texto } from '../../../ui/tokens';
 import { crearEstilos, useColor } from '../../../ui/tema';
 import { usePausaLogros } from '../../logros/store';
 
@@ -554,7 +554,7 @@ const useEstilos = crearEstilos((color) => ({
     borderRadius: radio.redondo,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
+    borderColor: color.contorno,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -565,7 +565,7 @@ const useEstilos = crearEstilos((color) => ({
     height: 12,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: color.bordeHondo,
+    borderColor: color.contorno,
     backgroundColor: 'rgba(255,255,255,0.7)',
   },
   puntitoHecho: { backgroundColor: color.verdePasto, borderColor: '#7BA22C' },
@@ -581,9 +581,9 @@ const useEstilos = crearEstilos((color) => ({
     gap: espacio.md,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
+    borderColor: color.contorno,
+    borderBottomWidth: 2,
+    borderBottomColor: color.contorno,
     borderRadius: radio.lg,
     paddingHorizontal: espacio.lg,
     paddingVertical: espacio.md,
@@ -592,7 +592,7 @@ const useEstilos = crearEstilos((color) => ({
   dibujo: {
     width: 72,
     height: 72,
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     backgroundColor: color.papel,
     alignItems: 'center',
     justifyContent: 'center',
@@ -608,9 +608,7 @@ const useEstilos = crearEstilos((color) => ({
     height: 64,
     borderRadius: radio.redondo,
     backgroundColor: color.cieloHondo,
-    borderBottomWidth: labio.normal,
-    borderBottomColor: '#1F7FB0',
-    alignItems: 'center',
+        alignItems: 'center',
     justifyContent: 'center',
   },
   parlanteSonando: { backgroundColor: '#1F7FB0' },
@@ -673,7 +671,7 @@ const useEstilos = crearEstilos((color) => ({
     color: '#F3EBD5',
     textAlign: 'center',
     backgroundColor: 'rgba(13,20,34,0.75)',
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     paddingHorizontal: espacio.md,
     paddingVertical: espacio.xs,
     overflow: 'hidden',
@@ -685,9 +683,7 @@ const useEstilos = crearEstilos((color) => ({
     alignSelf: 'center',
     backgroundColor: color.pico,
     borderRadius: radio.redondo,
-    borderBottomWidth: labio.normal,
-    borderBottomColor: '#C08417',
-    paddingHorizontal: espacio.xl,
+        paddingHorizontal: espacio.xl,
     paddingVertical: espacio.sm,
   },
   cartelTexto: { fontFamily: fuente.tituloFuerte, fontSize: 22, color: '#5C3D02' },

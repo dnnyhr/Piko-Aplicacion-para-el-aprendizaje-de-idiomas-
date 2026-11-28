@@ -1,72 +1,42 @@
 /**
- * El globo de diálogo de Piko. Va siempre pegado a la mascota, con la colita
- * apuntándole.
+ * El globo de diálogo de Piko: papel blanco, sin borde, con una esquina casi
+ * en punta que apunta a la mascota.
  */
 
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { espacio, radio, texto } from '../tokens';
-import { crearEstilos } from '../tema';
+import { crearEstilos, useColor, useContraste } from '../tema';
 
 export interface GloboProps {
   children: string;
-  /** De qué lado está Piko. La colita apunta hacia allá. */
-  hacia?: 'izquierda' | 'abajo';
+  /** De qué lado está Piko. La esquina en punta queda hacia allá. */
+  hacia?: 'izquierda' | 'derecha' | 'abajo';
   style?: StyleProp<ViewStyle>;
 }
 
 export function Globo({ children, hacia = 'izquierda', style }: GloboProps) {
   const styles = useEstilos();
+  const color = useColor();
+  const contraste = useContraste();
+  const punta =
+    hacia === 'izquierda'
+      ? { borderBottomLeftRadius: 6 }
+      : hacia === 'derecha'
+        ? { borderBottomRightRadius: 6 }
+        : { borderBottomLeftRadius: 6 };
   return (
-    <View style={[styles.contenedor, style]}>
-      <View style={styles.caja}>
-        <Text style={styles.texto}>{children}</Text>
-      </View>
-      <View style={hacia === 'izquierda' ? styles.colaIzq : styles.colaAbajo} />
+    <View style={[styles.caja, punta, contraste && { borderWidth: 2, borderColor: color.borde }, style]}>
+      <Text style={styles.texto}>{children}</Text>
     </View>
   );
 }
 
-/**
- * La colita es un cuadrado rotado 45° que se mete debajo del globo. Sale más
- * barato que un triángulo con bordes propios, y encaja perfecto con el borde
- * de 2px de la caja.
- */
-const LADO = 14;
-
 const useEstilos = crearEstilos((color) => ({
-  contenedor: { position: 'relative' },
   caja: {
     backgroundColor: color.blanco,
-    borderRadius: radio.lg,
-    borderWidth: 2,
-    borderColor: color.borde,
+    borderRadius: radio.lg - 2,
     paddingVertical: espacio.md,
-    paddingHorizontal: espacio.lg,
+    paddingHorizontal: espacio.lg - 2,
   },
-  texto: { ...texto.cuerpoFuerte, color: color.tinta },
-  colaIzq: {
-    position: 'absolute',
-    left: -LADO / 2,
-    top: '50%',
-    marginTop: -LADO / 2,
-    width: LADO,
-    height: LADO,
-    backgroundColor: color.blanco,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: color.borde,
-    transform: [{ rotate: '45deg' }],
-  },
-  colaAbajo: {
-    position: 'absolute',
-    bottom: -LADO / 2,
-    left: espacio.xl,
-    width: LADO,
-    height: LADO,
-    backgroundColor: color.blanco,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: color.borde,
-    transform: [{ rotate: '45deg' }],
-  },
+  texto: { ...texto.subtitulo, fontSize: 16, lineHeight: 21, color: color.grafito },
 }));

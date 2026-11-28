@@ -13,11 +13,12 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Boton } from '../src/ui/components/Boton';
 import { Globo } from '../src/ui/components/Globo';
 import { Marca } from '../src/ui/components/Marca';
+import { Encabezado } from '../src/ui/components/Encabezado';
 import { Pantalla } from '../src/ui/components/Pantalla';
 import { PikoMascota } from '../src/ui/piko/PikoMascota';
 import { Parlante } from '../src/ui/minijuegos/Iconos';
 import { crearEstilos, useColor } from '../src/ui/tema';
-import { espacio, labio, radio, texto } from '../src/ui/tokens';
+import { espacio, radio, texto } from '../src/ui/tokens';
 import { useTextos } from '../src/ui/textos/useTextos';
 import { usePreferencias } from '../src/features/preferencias/store';
 import { useNarrador } from '../src/features/instrucciones/useNarrador';
@@ -34,19 +35,10 @@ export default function MiFormaDeAprender() {
   const nivel = TAMANOS.indexOf(tamano);
 
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <View style={styles.cabecera}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')} style={styles.redondo}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.tinta} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M15 5 L8 12 L15 19" />
-            </Svg>
-          </Pressable>
-          <Text style={styles.titulo} accessibilityRole="header">
-            {t('forma.titulo')}
-          </Text>
-        </View>
-
+    <Pantalla acolchado={false} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.pagina} showsVerticalScrollIndicator={false}>
+        <Encabezado onVolver={() => router.back()} volver={t('comun.volver')} antetitulo="Para que Piko te hable como te sirve" titulo={t('forma.titulo')} />
+        <View style={styles.contenido}>
         <View style={styles.saludo}>
           <PikoMascota estado="saludando" tam={96} />
           <Globo style={styles.globo}>{t('forma.saludo')}</Globo>
@@ -147,12 +139,13 @@ export default function MiFormaDeAprender() {
         <Text style={styles.nota}>{t('forma.guardado')}</Text>
 
         <View style={styles.acciones}>
-          <Boton ancho onPress={() => router.back()}>
+          <Boton ancho tono="bosque" onPress={() => router.back()}>
             {t('forma.listo')}
           </Boton>
           <Boton ancho tono="fantasma" onPress={restablecer}>
             {t('forma.restablecer')}
           </Boton>
+        </View>
         </View>
       </ScrollView>
     </Pantalla>
@@ -192,8 +185,8 @@ function Interruptor({ icono, oscuro, nombre, ayuda, activo, onCambiar, children
           <Text style={styles.ayuda}>{ayuda}</Text>
         </View>
         <View style={styles.estado}>
-          <View style={[styles.casilla, activo ? styles.casillaActiva : null]}>
-            {activo && <Marca tipo="visto" tinta={color.blanco} tam={22} />}
+          <View style={[styles.pista, { backgroundColor: activo ? color.verdePasto : color.borde }, activo ? styles.pistaActiva : null]}>
+            <View style={styles.perilla}>{activo && <Marca tipo="visto" tinta={color.verde} tam={16} />}</View>
           </View>
           <Text style={styles.estadoTexto}>{t(activo ? 'forma.si' : 'forma.no')}</Text>
         </View>
@@ -204,38 +197,23 @@ function Interruptor({ icono, oscuro, nombre, ayuda, activo, onCambiar, children
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { gap: espacio.lg, paddingBottom: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  redondo: {
-    width: 44,
-    height: 44,
-    borderRadius: radio.redondo,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titulo: { ...texto.titulo, flex: 1, color: color.verde },
+  pagina: { paddingBottom: espacio.xl },
+  contenido: { gap: espacio.md + 2, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
   saludo: { flexDirection: 'row', alignItems: 'center' },
   globo: { flex: 1, marginLeft: espacio.sm },
 
   tarjeta: {
     gap: espacio.md,
     backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
-    borderRadius: radio.lg,
-    padding: espacio.md,
+    borderRadius: radio.xl - 2,
+    padding: espacio.lg,
   },
-  tarjetaActiva: { backgroundColor: color.aciertoFondo, borderColor: color.acierto, borderBottomColor: color.labioVerde },
+  tarjetaActiva: { backgroundColor: color.aciertoFondo },
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.md, minHeight: 56 },
   icono: {
     width: 52,
     height: 52,
-    borderRadius: radio.md,
+    borderRadius: 16,
     backgroundColor: color.nube,
     alignItems: 'center',
     justifyContent: 'center',
@@ -247,27 +225,17 @@ const useEstilos = crearEstilos((color) => ({
   ayuda: { ...texto.chico, color: color.tinta },
 
   estado: { alignItems: 'center', gap: 2, minWidth: 44 },
-  casilla: {
-    width: 36,
-    height: 36,
-    borderRadius: radio.sm,
-    borderWidth: 3,
-    borderColor: color.bordeHondo,
-    backgroundColor: color.blanco,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  casillaActiva: { backgroundColor: color.verde, borderColor: color.verde },
+  pista: { width: 58, height: 34, borderRadius: 17, padding: 4, flexDirection: 'row', justifyContent: 'flex-start' },
+  pistaActiva: { justifyContent: 'flex-end' },
+  perilla: { width: 26, height: 26, borderRadius: 13, backgroundColor: color.blanco, alignItems: 'center', justifyContent: 'center' },
   estadoTexto: { ...texto.chico, fontFamily: 'Fredoka_600SemiBold', color: color.tinta },
 
   tamanos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacio.md },
   tamanoBoton: {
     width: 72,
     height: 56,
-    borderRadius: radio.md,
-    backgroundColor: color.cielo,
-    borderBottomWidth: labio.normal,
-    borderBottomColor: color.cieloHondo,
+    borderRadius: radio.lg - 2,
+    backgroundColor: color.nube,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -275,9 +243,9 @@ const useEstilos = crearEstilos((color) => ({
   tamanoMenos: { fontFamily: 'Fredoka_600SemiBold', fontSize: 18, color: color.tintaCielo },
   tamanoMas: { fontFamily: 'Fredoka_600SemiBold', fontSize: 26, color: color.tintaCielo },
   puntos: { flexDirection: 'row', gap: espacio.sm, alignItems: 'center' },
-  punto: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: color.bordeHondo, backgroundColor: color.blanco },
-  puntoLleno: { backgroundColor: color.verde, borderColor: color.verde },
+  punto: { width: 14, height: 14, borderRadius: 7, backgroundColor: color.papelHondo },
+  puntoLleno: { backgroundColor: color.verdePasto },
 
-  nota: { ...texto.chico, color: color.tinta, textAlign: 'center' },
+  nota: { ...texto.chico, color: color.tintaSuave, textAlign: 'center' },
   acciones: { gap: espacio.sm },
 }));

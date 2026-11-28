@@ -86,29 +86,27 @@ export default function Rayuela() {
 
   if (fase === 'fin' && final) {
     return (
-      <Pantalla>
-        <FinPartida
-          recompensa={final.recompensa}
-          repetida={final.repetida}
-          titulo={final.titulo}
-          explicacionSinFlores={t('rayuela.sin_flores_explica', { n: MINIMO_FLORES, total: SALTOS })}
-          datos={[
-            { valor: `${final.primeros}/${SALTOS}`, etiqueta: t('rayuela.al_primer_salto') },
-            { valor: `+${final.xpGanado}`, etiqueta: 'XP' },
-            { valor: `+${final.recompensa.ganadas}`, etiqueta: t('minijuegos.sacuanjoches') },
-          ]}
-          textoReintentar={t('rayuela.volver_a_saltar')}
-          textoOtra={t('rayuela.otra_rayuela')}
-          onReintentar={empezar}
-          onOtra={() => setFase('elegir')}
-          onVerArbol={() => router.push('/arbol')}
-        />
-      </Pantalla>
+      <FinPartida
+        recompensa={final.recompensa}
+        repetida={final.repetida}
+        titulo={final.titulo}
+        explicacionSinFlores={t('rayuela.sin_flores_explica', { n: MINIMO_FLORES, total: SALTOS })}
+        datos={[
+          { valor: `${final.primeros}/${SALTOS}`, etiqueta: t('rayuela.al_primer_salto') },
+          { valor: `+${final.xpGanado}`, etiqueta: 'XP' },
+          { valor: `+${final.recompensa.ganadas}`, etiqueta: t('minijuegos.sacuanjoches') },
+        ]}
+        textoReintentar={t('rayuela.volver_a_saltar')}
+        textoOtra={t('rayuela.otra_rayuela')}
+        onReintentar={empezar}
+        onOtra={() => setFase('elegir')}
+        onVerArbol={() => router.push('/arbol')}
+      />
     );
   }
 
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ElegirPartida
         {...juego.eleccion}
         actividad="rayuela"

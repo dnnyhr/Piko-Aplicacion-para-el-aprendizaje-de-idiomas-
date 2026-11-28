@@ -2,78 +2,65 @@
  * Ficha de palabra para armar oraciones.
  *
  * Se toca para llevarla al renglón y se vuelve a tocar para devolverla — nada
- * de arrastrar. Un dedo de niño sobre una pantalla de gama baja acierta mucho
- * mejor un toque que un arrastre, y así tampoco hace falta gesture-handler.
+ * de arrastrar. Las usadas no desaparecen del banco: se apagan en su lugar,
+ * para que el niño pueda volver atrás sin perder el rastro.
  */
 
 import { useRef } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
-import { espacio, labio, radio, texto } from '../tokens';
-import { crearEstilos } from '../tema';
+import { Animated, Pressable, Text } from 'react-native';
+import { espacio, radio, texto } from '../tokens';
+import { crearEstilos, useColor, useContraste } from '../tema';
 
 export interface BloqueProps {
   children: string;
   onPress?: () => void;
-  /** Deja el hueco ocupando espacio, pero vacío: el renglón no salta. */
+  /** Ya usada: se queda en su lugar, apagada. */
   fantasma?: boolean;
   disabled?: boolean;
 }
 
 export function Bloque({ children, onPress, fantasma = false, disabled = false }: BloqueProps) {
   const styles = useEstilos();
-  const hundido = useRef(new Animated.Value(0)).current;
+  const color = useColor();
+  const contraste = useContraste();
+  const escala = useRef(new Animated.Value(1)).current;
 
   const mover = (hacia: number) =>
-    Animated.timing(hundido, { toValue: hacia, duration: 55, useNativeDriver: true }).start();
-
-  const translateY = hundido.interpolate({ inputRange: [0, 1], outputRange: [0, labio.chico] });
-
-  if (fantasma) {
-    return (
-      <View style={[styles.labio, styles.hueco]}>
-        <View style={[styles.cuerpo, styles.cuerpoHueco]}>
-          <Text style={[styles.texto, styles.textoInvisible]}>{children}</Text>
-        </View>
-      </View>
-    );
-  }
+    Animated.timing(escala, { toValue: hacia, duration: 90, useNativeDriver: true }).start();
 
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
-      onPressIn={() => !disabled && mover(1)}
-      onPressOut={() => mover(0)}
-      disabled={disabled}
+      onPress={disabled || fantasma ? undefined : onPress}
+      onPressIn={() => !disabled && !fantasma && mover(0.95)}
+      onPressOut={() => mover(1)}
+      disabled={disabled || fantasma}
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || fantasma }}
     >
-      <View style={styles.labio}>
-        <Animated.View style={[styles.cuerpo, { transform: [{ translateY }] }]}>
-          <Text style={styles.texto}>{children}</Text>
-        </Animated.View>
-      </View>
+      <Animated.View
+        style={[
+          styles.cuerpo,
+          fantasma ? styles.usada : null,
+          contraste && { borderWidth: 2, borderColor: color.borde },
+          { transform: [{ scale: escala }] },
+        ]}
+      >
+        <Text style={[styles.texto, fantasma ? styles.textoUsada : null]}>{children}</Text>
+      </Animated.View>
     </Pressable>
   );
 }
 
 const useEstilos = crearEstilos((color) => ({
-  labio: {
-    backgroundColor: color.bordeHondo,
-    borderRadius: radio.sm + 2,
-    paddingBottom: labio.chico,
-  },
-  hueco: { backgroundColor: 'transparent' },
   cuerpo: {
-    backgroundColor: color.blanco,
-    borderRadius: radio.sm + 2,
-    borderWidth: 2,
-    borderColor: color.borde,
-    paddingVertical: espacio.sm + 2,
+    backgroundColor: color.papel,
+    borderRadius: radio.md - 2,
+    paddingVertical: espacio.md,
     paddingHorizontal: espacio.md + 2,
+    minHeight: 48,
+    justifyContent: 'center',
   },
-  cuerpoHueco: {
-    backgroundColor: color.papelHondo,
-    borderColor: 'transparent',
-  },
-  texto: { ...texto.cuerpoFuerte, color: color.grafito },
-  textoInvisible: { opacity: 0 },
+  usada: { backgroundColor: color.verde, opacity: 0.55 },
+  texto: { ...texto.subtitulo, fontSize: 18, lineHeight: 22, color: color.grafito },
+  textoUsada: { color: color.tintaBosque },
 }));
