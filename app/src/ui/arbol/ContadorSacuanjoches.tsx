@@ -1,12 +1,13 @@
 /**
- * La pastilla con las sacuanjoches del estudiante. Va en las cabeceras para
+ * La pastilla con las sacuanjoches del estudiante, en verde hondo sobre la banda
+ * de color. Va en las cabeceras para
  * que el total esté siempre a la vista; tocarla lleva al perfil.
  */
 
 import { Pressable, Text, View } from 'react-native';
 import { espacio, fuente, radio } from '../tokens';
-import { Sacuanjoche } from './Sacuanjoche';
-import { crearEstilos } from '../tema';
+import { Flor } from '../components/Flor';
+import { crearEstilos, useColor } from '../tema';
 
 export interface ContadorSacuanjochesProps {
   total: number;
@@ -15,9 +16,10 @@ export interface ContadorSacuanjochesProps {
 
 export function ContadorSacuanjoches({ total, onPress }: ContadorSacuanjochesProps) {
   const styles = useEstilos();
+  const color = useColor();
   const contenido = (
     <View style={styles.pastilla}>
-      <Sacuanjoche tam={22} />
+      <Flor tam={18} petalo={color.papel} />
       <Text style={styles.numero}>{total}</Text>
     </View>
   );
@@ -39,13 +41,11 @@ const useEstilos = crearEstilos((color) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacio.xs,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
+    backgroundColor: color.verdeHondo,
     borderRadius: radio.redondo,
-    paddingVertical: espacio.xs,
-    paddingLeft: espacio.sm,
-    paddingRight: espacio.md,
+    paddingVertical: 7,
+    paddingLeft: 10,
+    paddingRight: 13,
   },
-  numero: { fontFamily: fuente.tituloFuerte, fontSize: 17, color: color.verde },
+  numero: { fontFamily: fuente.titulo, fontSize: 17, color: color.verdePasto },
 }));

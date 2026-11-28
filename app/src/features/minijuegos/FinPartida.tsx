@@ -8,14 +8,17 @@
 
 import { ScrollView, Text, View } from 'react-native';
 import { Boton } from '../../ui/components/Boton';
+import { Flor } from '../../ui/components/Flor';
+import { Follaje } from '../../ui/components/Follaje';
 import { Globo } from '../../ui/components/Globo';
+import { Pantalla } from '../../ui/components/Pantalla';
+import { Pastilla } from '../../ui/components/Piezas';
 import { PikoMascota } from '../../ui/piko/PikoMascota';
-import { Sacuanjoche } from '../../ui/arbol/Sacuanjoche';
 import { RecompensaLeccion } from '../arbol/RecompensaLeccion';
 import { useTextos } from '../../ui/textos/useTextos';
 import type { Recompensa } from '../../core/progress/arbol';
 import { espacio, radio, texto } from '../../ui/tokens';
-import { crearEstilos } from '../../ui/tema';
+import { crearEstilos, useColor } from '../../ui/tema';
 
 export interface DatoPartida {
   valor: string;
@@ -52,77 +55,79 @@ export function FinPartida({
   onVerArbol,
 }: FinPartidaProps) {
   const styles = useEstilos();
+  const color = useColor();
   const { t } = useTextos();
   const hubo = recompensa.ganadas > 0;
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-      {hubo ? (
-        <>
-          <Globo hacia="abajo">{titulo}</Globo>
-          <RecompensaLeccion recompensa={recompensa} onVerArbol={onVerArbol} />
-        </>
-      ) : (
-        <View style={styles.sinFlores}>
-          <PikoMascota estado={repetida ? 'alegre' : 'animando'} tam={170} />
-          <Globo hacia="abajo">{titulo}</Globo>
-          <View style={styles.flores} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <View key={i} style={styles.florApagada}>
-                <Sacuanjoche tam={34} />
+    <Pantalla acolchado={false} fondo={color.verdeHondo} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
+        <View style={styles.arriba}>
+          <Pastilla fondo={color.verdeHondo} tinta={color.verdePasto} grande>
+            {hubo ? 'Partida terminada' : repetida ? 'Partida de práctica' : 'Casi, casi'}
+          </Pastilla>
+          <View style={styles.flores} accessibilityLabel={`${recompensa.ganadas} sacuanjoches`}>
+            {Array.from({ length: Math.max(5, recompensa.ganadas) }, (_, i) => (
+              <Flor key={i} tam={26} petalo={i < recompensa.ganadas ? color.papel : color.ranura} centro={i < recompensa.ganadas ? color.pico : color.verde} />
+            ))}
+          </View>
+          <Text style={styles.titulo}>{titulo}</Text>
+          {!hubo && <Text style={styles.explica}>{repetida ? t('minijuegos.repetida_explica') : explicacionSinFlores}</Text>}
+        </View>
+
+        <View style={styles.medio}>
+          {hubo && <RecompensaLeccion recompensa={recompensa} onVerArbol={onVerArbol} />}
+          <View style={styles.marcador}>
+            {datos.map((d) => (
+              <View key={d.etiqueta} style={styles.dato}>
+                <Text style={styles.datoValor}>{d.valor}</Text>
+                <Text style={styles.datoEtiqueta}>{d.etiqueta}</Text>
               </View>
             ))}
           </View>
-          <Text style={styles.explica}>{repetida ? t('minijuegos.repetida_explica') : explicacionSinFlores}</Text>
         </View>
-      )}
 
-      <View style={styles.marcador}>
-        {datos.map((d) => (
-          <View key={d.etiqueta} style={styles.dato}>
-            <Text style={styles.datoValor}>{d.valor}</Text>
-            <Text style={styles.datoEtiqueta}>{d.etiqueta}</Text>
-          </View>
-        ))}
-      </View>
+        <View style={styles.escena}>
+          <Follaje capas={[{ color: color.verdeHondo, alto: 44 }]} style={styles.follaje} />
+          <PikoMascota estado={hubo ? 'celebrando' : repetida ? 'alegre' : 'animando'} tam={170} style={styles.piko} />
+          <Globo style={styles.globo}>{hubo ? '¡Bien jugado!' : repetida ? '¡Qué bien practicás!' : '¡Probemos otra vez!'}</Globo>
+        </View>
 
-      <View style={styles.acciones}>
-        {!hubo && !repetida ? (
-          <>
-            <Boton ancho onPress={onReintentar}>
-              {textoReintentar}
-            </Boton>
-            <Boton ancho tono="papel" onPress={onOtra}>
+        <View style={styles.acciones}>
+          {!hubo && !repetida ? (
+            <>
+              <Boton ancho tono="verde" onPress={onReintentar}>
+                {textoReintentar}
+              </Boton>
+              <Boton ancho tono="hondo" onPress={onOtra}>
+                {textoOtra}
+              </Boton>
+            </>
+          ) : (
+            <Boton ancho tono="verde" onPress={onOtra}>
               {textoOtra}
             </Boton>
-          </>
-        ) : (
-          <Boton ancho onPress={onOtra}>
-            {textoOtra}
-          </Boton>
-        )}
-      </View>
-    </ScrollView>
+          )}
+        </View>
+      </ScrollView>
+    </Pantalla>
   );
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { flexGrow: 1, gap: espacio.xl, paddingBottom: espacio.xl },
-  sinFlores: { alignItems: 'center', gap: espacio.lg },
-  flores: { flexDirection: 'row', gap: espacio.sm },
-  florApagada: { opacity: 0.25 },
-  explica: { ...texto.cuerpo, color: color.tinta, textAlign: 'center' },
+  contenido: { flexGrow: 1, backgroundColor: color.verde },
+  arriba: { alignItems: 'center', paddingTop: espacio.xl, paddingHorizontal: espacio.xl },
+  flores: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: espacio.xl - 4 },
+  titulo: { ...texto.display, fontSize: 28, lineHeight: 33, color: color.papel, textAlign: 'center', marginTop: espacio.lg },
+  explica: { ...texto.cuerpo, color: color.nube, textAlign: 'center', marginTop: espacio.sm },
+  medio: { paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2, gap: espacio.md },
   marcador: { flexDirection: 'row', gap: espacio.sm },
-  dato: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: color.blanco,
-    borderRadius: radio.md,
-    borderWidth: 2,
-    borderColor: color.borde,
-    paddingVertical: espacio.md,
-  },
-  datoValor: { ...texto.titulo, color: color.verde },
-  datoEtiqueta: { ...texto.chico, color: color.tinta, textAlign: 'center' },
-  acciones: { gap: espacio.md, marginTop: 'auto' },
+  dato: { flex: 1, alignItems: 'center', backgroundColor: color.verdeHondo, borderRadius: radio.lg, paddingVertical: espacio.md },
+  datoValor: { ...texto.titulo, color: color.verdePasto },
+  datoEtiqueta: { ...texto.chico, color: color.menta, textAlign: 'center' },
+  escena: { height: 190, marginTop: 'auto', paddingTop: espacio.sm },
+  follaje: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  piko: { position: 'absolute', left: espacio.xl, bottom: 4 },
+  globo: { position: 'absolute', right: espacio.lg, bottom: 96, maxWidth: 180 },
+  acciones: { gap: 10, backgroundColor: color.verdeHondo, paddingHorizontal: espacio.lg + 2, paddingBottom: espacio.lg + 2 },
 }));

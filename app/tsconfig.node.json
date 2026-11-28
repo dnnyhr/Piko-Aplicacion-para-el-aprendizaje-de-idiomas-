@@ -1,7 +1,8 @@
 {
   // Lo que corre en Node: el simulador, el validador de paquetes, el
   // verificador del diccionario, el transporte de pruebas y la suite de
-  // vitest. Nada de esto entra al APK.
+  // vitest. Nada de esto entra al APK. Los `.web.ts` usan el navegador (DOM):
+  // los revisa el tsconfig de la app, que trae sus tipos.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
@@ -11,5 +12,5 @@
     "noEmit": true
   },
   "include": ["tools/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "vitest.config.mts", "../diccionario/herramientas/**/*.ts"],
-  "exclude": ["node_modules", "**/*.tsx"]
+  "exclude": ["node_modules", "**/*.tsx", "**/*.web.ts"]
 }

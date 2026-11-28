@@ -72,3 +72,8 @@ export function useColor(): Paleta {
 export function useEscalaTexto(): number {
   return ESCALA_TEXTO[usePreferencias((s) => s.tamano)];
 }
+
+/** Si está puesto el alto contraste: ahí las tarjetas planas llevan borde. */
+export function useContraste(): boolean {
+  return usePreferencias((s) => s.contraste);
+}

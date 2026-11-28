@@ -9,12 +9,14 @@
 import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Boton } from '../src/ui/components/Boton';
 import { Globo } from '../src/ui/components/Globo';
 import { Pantalla } from '../src/ui/components/Pantalla';
+import { Encabezado } from '../src/ui/components/Encabezado';
+import { Follaje } from '../src/ui/components/Follaje';
+import { Etiqueta, Pastilla } from '../src/ui/components/Piezas';
 import { ArbolMadrono } from '../src/ui/arbol/ArbolMadrono';
 import { ContadorSacuanjoches } from '../src/ui/arbol/ContadorSacuanjoches';
-import { Sacuanjoche } from '../src/ui/arbol/Sacuanjoche';
+import { Flor } from '../src/ui/components/Flor';
 import { MiniaturaArbol } from '../src/ui/arbol/MiniaturaArbol';
 import { useProgreso } from '../src/features/progreso/store';
 import {
@@ -26,10 +28,11 @@ import {
   nivelDe,
 } from '../src/core/progress/arbol';
 import { espacio, fuente, radio, texto } from '../src/ui/tokens';
-import { crearEstilos } from '../src/ui/tema';
+import { crearEstilos, useColor } from '../src/ui/tema';
 
 export default function Arbol() {
   const styles = useEstilos();
+  const color = useColor();
   const router = useRouter();
   const total = useProgreso((s) => s.estado.sacuanjoches);
 
@@ -41,57 +44,62 @@ export default function Arbol() {
   const nivel = nivelDe(total);
 
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <View style={styles.cabecera}>
-          <Text style={styles.titulo}>Mi madroño</Text>
-          <ContadorSacuanjoches total={total} />
-        </View>
+        <Encabezado
+          onVolver={() => router.back()}
+          volver="Volver"
+          antetitulo={`Nivel ${nivel} · ${actual.nombre}`}
+          titulo="Mi madroño"
+          derecha={<ContadorSacuanjoches total={total} />}
+        />
 
-        <Globo hacia="abajo" style={styles.globo}>
-          {lugarDePiko(nivel)}
-        </Globo>
+        <View style={styles.cuerpo}>
+          <View style={styles.cielo}>
+            <Globo hacia="abajo" style={styles.globo}>
+              {lugarDePiko(nivel)}
+            </Globo>
+            <ArbolMadrono sacuanjoches={total} ancho={240} />
+            <Follaje capas={[{ color: color.hojaClara, alto: 26 }]} style={styles.follaje} />
+          </View>
 
-        <View style={styles.cielo}>
-          <ArbolMadrono sacuanjoches={total} ancho={240} />
-        </View>
+          <View style={styles.ciclo}>
+            <Paso n="1" texto="Aprendé" />
+            <Paso n="2" texto="Ganá sacuanjoches" />
+            <Paso n="3" texto="Tu árbol crece" />
+            <Paso n="4" texto="Piko sube" />
+          </View>
 
-        <View style={styles.ciclo}>
-          <Paso n="1" texto="Aprendé" />
-          <Paso n="2" texto="Ganá sacuanjoches" />
-          <Paso n="3" texto="Tu árbol crece" />
-          <Paso n="4" texto="Piko sube" />
-        </View>
+          <Etiqueta style={styles.centrado}>{`Cada lección te da de ${SACUANJOCHES_BASE} a ${SACUANJOCHES_MAX} sacuanjoches`}</Etiqueta>
 
-        <Text style={styles.instruccion}>
-          Cada lección te da de {SACUANJOCHES_BASE} a {SACUANJOCHES_MAX} sacuanjoches
-        </Text>
-
-        <View style={styles.etapas}>
-          {ETAPAS.map((e) => {
-            const lograda = total >= e.desde;
-            const esActual = e.id === actual.id;
-            return (
-              <View key={e.id} style={[styles.etapa, esActual && styles.etapaActual]}>
-                <View style={[styles.miniatura, !lograda && styles.bloqueada]}>
-                  <MiniaturaArbol etapa={e.id} tam={52} />
+          <View style={styles.etapas}>
+            {ETAPAS.map((e) => {
+              const lograda = total >= e.desde;
+              const esActual = e.id === actual.id;
+              return (
+                <View key={e.id} style={[styles.etapa, esActual && styles.etapaActual, !lograda && styles.etapaPendiente]}>
+                  <View style={[styles.miniatura, !lograda && styles.bloqueada]}>
+                    <MiniaturaArbol etapa={e.id} tam={52} />
+                  </View>
+                  <View style={styles.etapaTexto}>
+                    <Text style={[styles.etapaNombre, !lograda && styles.textoBloqueado]}>{e.nombre}</Text>
+                    <Text style={styles.etapaDesc}>{lograda ? e.descripcion : `Faltan ${e.desde - total}`}</Text>
+                  </View>
+                  {esActual ? (
+                    <Pastilla fondo={color.verdePasto} tinta={color.verdeHondo}>
+                      Hoy
+                    </Pastilla>
+                  ) : (
+                    <View style={styles.umbral}>
+                      <Flor tam={16} petalo={lograda ? color.verdePasto : color.bordeHondo} />
+                      <Text style={styles.umbralTexto}>{e.desde}</Text>
+                    </View>
+                  )}
                 </View>
-                <View style={styles.etapaTexto}>
-                  <Text style={[styles.etapaNombre, !lograda && styles.textoBloqueado]}>{e.nombre}</Text>
-                  <Text style={styles.etapaDesc}>{lograda ? e.descripcion : `Faltan ${e.desde - total}`}</Text>
-                </View>
-                <View style={styles.umbral}>
-                  <Sacuanjoche tam={18} />
-                  <Text style={styles.umbralTexto}>{e.desde}</Text>
-                </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
         </View>
-
-        <Boton ancho tono="fantasma" onPress={() => router.back()}>
-          Volver
-        </Boton>
       </ScrollView>
     </Pantalla>
   );
@@ -110,59 +118,52 @@ function Paso({ n, texto: t }: { n: string; texto: string }) {
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { gap: espacio.lg, paddingBottom: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titulo: { ...texto.display, color: color.verde },
+  contenido: { paddingBottom: espacio.xl },
+  cuerpo: { paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2, gap: espacio.lg },
+  centrado: { alignItems: 'center' },
 
   cielo: {
     alignItems: 'center',
     backgroundColor: color.nube,
     borderRadius: radio.xl,
-    paddingTop: espacio.md,
+    paddingTop: espacio.lg,
     overflow: 'hidden',
+    gap: espacio.sm,
   },
-  globo: { alignSelf: 'center' },
+  follaje: { alignSelf: 'stretch', marginTop: -18 },
+  globo: { alignSelf: 'center', marginHorizontal: espacio.lg },
 
   ciclo: { flexDirection: 'row', gap: espacio.xs },
   paso: { flex: 1, alignItems: 'center', gap: espacio.xs },
   pasoNumero: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: color.verdePasto,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: color.verde,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pasoNumeroTexto: { fontFamily: fuente.tituloFuerte, fontSize: 14, color: color.verdeHondo },
+  pasoNumeroTexto: { fontFamily: fuente.titulo, fontSize: 15, color: color.verdePasto },
   pasoTexto: { ...texto.chico, color: color.tinta, textAlign: 'center' },
 
-  instruccion: {
-    ...texto.chico,
-    color: color.tintaSuave,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    textAlign: 'center',
-  },
-
-  etapas: { gap: espacio.sm },
+  etapas: { gap: 9 },
   etapa: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacio.md,
     backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.md,
-    paddingVertical: espacio.sm,
-    paddingHorizontal: espacio.md,
+    borderRadius: radio.lg,
+    paddingVertical: espacio.sm + 2,
+    paddingHorizontal: espacio.md + 2,
   },
-  etapaActual: { borderColor: color.verdePasto, backgroundColor: color.aciertoFondo },
-  miniatura: { backgroundColor: color.nube, borderRadius: radio.sm, padding: 4 },
-  bloqueada: { opacity: 0.35 },
+  etapaActual: { backgroundColor: color.aciertoFondo },
+  etapaPendiente: { backgroundColor: color.papelHondo },
+  miniatura: { backgroundColor: color.nube, borderRadius: radio.md - 4, padding: 4 },
+  bloqueada: { opacity: 0.4 },
   etapaTexto: { flex: 1 },
-  etapaNombre: { ...texto.cuerpoFuerte, color: color.verde },
+  etapaNombre: { fontFamily: fuente.titulo, fontSize: 17, lineHeight: 21, color: color.grafito },
   textoBloqueado: { color: color.tintaSuave },
   etapaDesc: { ...texto.chico, color: color.tintaSuave },
-  umbral: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  umbral: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   umbralTexto: { fontFamily: fuente.titulo, fontSize: 15, color: color.verde },
 }));

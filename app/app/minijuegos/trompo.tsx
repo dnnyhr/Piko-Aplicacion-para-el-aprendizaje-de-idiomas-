@@ -87,29 +87,27 @@ export default function Trompo() {
   if (fase === 'fin' && final) {
     const p = final.partida;
     return (
-      <Pantalla>
-        <FinPartida
-          recompensa={final.recompensa}
-          repetida={final.repetida}
-          titulo={final.titulo}
-          explicacionSinFlores={t('trompo.sin_flores_explica', { meta: META })}
-          datos={[
-            { valor: `${p.aciertos}/${p.respondidas}`, etiqueta: t('trompo.aciertos_etiqueta') },
-            { valor: String(p.mejorRacha), etiqueta: t('trompo.mejor_racha') },
-            { valor: String(p.puntos), etiqueta: t('trompo.puntos_etiqueta') },
-          ]}
-          textoReintentar={t('trompo.lanzar_otra_vez')}
-          textoOtra={t('trompo.otra_partida')}
-          onReintentar={empezar}
-          onOtra={() => setFase('elegir')}
-          onVerArbol={() => router.push('/arbol')}
-        />
-      </Pantalla>
+      <FinPartida
+        recompensa={final.recompensa}
+        repetida={final.repetida}
+        titulo={final.titulo}
+        explicacionSinFlores={t('trompo.sin_flores_explica', { meta: META })}
+        datos={[
+          { valor: `${p.aciertos}/${p.respondidas}`, etiqueta: t('trompo.aciertos_etiqueta') },
+          { valor: String(p.mejorRacha), etiqueta: t('trompo.mejor_racha') },
+          { valor: String(p.puntos), etiqueta: t('trompo.puntos_etiqueta') },
+        ]}
+        textoReintentar={t('trompo.lanzar_otra_vez')}
+        textoOtra={t('trompo.otra_partida')}
+        onReintentar={empezar}
+        onOtra={() => setFase('elegir')}
+        onVerArbol={() => router.push('/arbol')}
+      />
     );
   }
 
   return (
-    <Pantalla>
+    <Pantalla acolchado={false} arriba={color.verde}>
       <ElegirPartida
         {...juego.eleccion}
         actividad="trompo"

@@ -3,7 +3,7 @@
  *
  * La de siempre es una escarapela: un aro festoneado del color de la
  * categoría, con el dibujo del logro en el medio y dos cintas abajo. Las de
- * eventos tienen su propio dibujo (hoy, la de Hackathon Nicaragua 2026).
+ * eventos tienen su propio dibujo (Hackathon Nicaragua 2026 y GDG Managua).
  *
  * Bloqueada se ve gris, con un candadito: se sabe que existe y se adivina qué
  * es, pero queda claro que todavía no es tuya. «Próximamente» lleva un
@@ -14,6 +14,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Polygon, Rect } from 'react-native-svg';
 import type { Logro } from '../../core/logros/tipos';
 import { InsigniaHackathon } from './InsigniaHackathon';
+import { InsigniaGdg } from './InsigniaGdg';
 import { crearEstilos } from '../tema';
 
 export interface InsigniaProps {
@@ -49,6 +50,7 @@ const FESTONES = Array.from({ length: 14 }, (_, i) => {
 export function Insignia({ logro, desbloqueado, proximamente = false, tam = 88 }: InsigniaProps) {
   const styles = useEstilos();
   if (logro.insignia.forma === 'hackathon') return <InsigniaHackathon desbloqueado={desbloqueado} tam={tam} />;
+  if (logro.insignia.forma === 'gdg') return <InsigniaGdg desbloqueado={desbloqueado} tam={tam} />;
 
   const base = desbloqueado ? logro.insignia.color : GRIS.aro;
   const hondo = desbloqueado ? oscurecer(base) : GRIS.aroHondo;

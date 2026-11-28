@@ -13,6 +13,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Boton } from '../../src/ui/components/Boton';
 import { Pantalla } from '../../src/ui/components/Pantalla';
+import { Encabezado } from '../../src/ui/components/Encabezado';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
 import { Instrumento } from '../../src/ui/musica/Instrumento';
 import { useTextos } from '../../src/ui/textos/useTextos';
@@ -30,7 +31,7 @@ import { recompensaEntre, type Recompensa } from '../../src/core/progress/arbol'
 import { CANCIONES } from '../../content/canciones';
 import { AUDIOS } from '../../content/canciones/audios';
 import { espacio, radio, texto } from '../../src/ui/tokens';
-import { crearEstilos } from '../../src/ui/tema';
+import { crearEstilos, useColor } from '../../src/ui/tema';
 
 type Fase = 'conoce' | 'cancion' | 'fin';
 
@@ -43,6 +44,7 @@ interface Final {
 
 export default function CancionPantalla() {
   const styles = useEstilos();
+  const color = useColor();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, frases, idioma } = useTextos();
@@ -123,40 +125,41 @@ export default function CancionPantalla() {
   if (fase === 'fin' && final) {
     const r = final.resultado;
     return (
-      <Pantalla>
-        <FinPartida
-          recompensa={final.recompensa}
-          repetida={final.repetida}
-          titulo={final.titulo}
-          explicacionSinFlores={admin ? t('musica.admin_sin_flores') : t('musica.sin_flores_explica')}
-          datos={[
-            { valor: `${r.correct}/${r.total}`, etiqueta: t('musica.aciertos') },
-            { valor: String(r.streak), etiqueta: t('musica.mejor_racha') },
-            { valor: `+${final.recompensa.ganadas}`, etiqueta: t('minijuegos.sacuanjoches') },
-          ]}
-          textoReintentar={t('musica.de_nuevo')}
-          textoOtra={t('musica.otra_cancion')}
-          onReintentar={empezar}
-          onOtra={() => router.replace('/musica')}
-          onVerArbol={() => router.push('/arbol')}
-        />
-      </Pantalla>
+      <FinPartida
+        recompensa={final.recompensa}
+        repetida={final.repetida}
+        titulo={final.titulo}
+        explicacionSinFlores={admin ? t('musica.admin_sin_flores') : t('musica.sin_flores_explica')}
+        datos={[
+          { valor: `${r.correct}/${r.total}`, etiqueta: t('musica.aciertos') },
+          { valor: String(r.streak), etiqueta: t('musica.mejor_racha') },
+          { valor: `+${final.recompensa.ganadas}`, etiqueta: t('minijuegos.sacuanjoches') },
+        ]}
+        textoReintentar={t('musica.de_nuevo')}
+        textoOtra={t('musica.otra_cancion')}
+        onReintentar={empezar}
+        onOtra={() => router.replace('/musica')}
+        onVerArbol={() => router.push('/arbol')}
+      />
     );
   }
 
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <View style={styles.portada}>
-          <Instrumento imagen={c.imagen} tam={96} />
-          <View style={styles.textos}>
-            <Text style={styles.titulo} accessibilityRole="header">
-              {c.titulo}
-            </Text>
-            <Text style={styles.detalle}>{t('musica.lengua_region', { lengua: t(`lengua.${c.lengua}`), region: c.region })}</Text>
-            <Text style={styles.detalle}>{c.comunidad}</Text>
+    <Pantalla acolchado={false} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.pagina} showsVerticalScrollIndicator={false}>
+        <Encabezado onVolver={() => router.back()} volver={t('musica.titulo')}>
+          <View style={styles.portada}>
+            <Instrumento imagen={c.imagen} tam={84} />
+            <View style={styles.textos}>
+              <Text style={styles.titulo} accessibilityRole="header">
+                {c.titulo}
+              </Text>
+              <Text style={styles.detalle}>{t('musica.lengua_region', { lengua: t(`lengua.${c.lengua}`), region: c.region })}</Text>
+              <Text style={styles.detalle}>{c.comunidad}</Text>
+            </View>
           </View>
-        </View>
+        </Encabezado>
+        <View style={styles.contenido}>
 
         <View style={styles.conoce}>
           <Text style={styles.subtitulo}>{t('musica.conoce')}</Text>
@@ -188,12 +191,10 @@ export default function CancionPantalla() {
         </View>
 
         <View style={styles.acciones}>
-          <Boton ancho onPress={empezar}>
+          <Boton ancho tono="copete" onPress={empezar}>
             {t('musica.comenzar')}
           </Boton>
-          <Boton ancho tono="fantasma" onPress={() => router.back()}>
-            {t('comun.volver')}
-          </Boton>
+        </View>
         </View>
       </ScrollView>
     </Pantalla>
@@ -212,17 +213,18 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 
 const useEstilos = crearEstilos((color) => ({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espacio.xl },
-  contenido: { flexGrow: 1, gap: espacio.xl, paddingBottom: espacio.xl },
+  pagina: { flexGrow: 1, paddingBottom: espacio.xl },
+  contenido: { flexGrow: 1, gap: espacio.xl, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
   portada: { flexDirection: 'row', alignItems: 'center', gap: espacio.lg },
   textos: { flex: 1, gap: 2 },
-  titulo: { ...texto.titulo, color: color.verde },
-  detalle: { ...texto.chico, color: color.tinta },
+  titulo: { ...texto.titulo, color: color.papel },
+  detalle: { ...texto.chico, color: color.menta },
   conoce: {
     gap: espacio.md,
     backgroundColor: color.blanco,
     borderRadius: radio.xl,
     borderWidth: 2,
-    borderColor: color.borde,
+    borderColor: color.contorno,
     padding: espacio.lg,
   },
   subtitulo: { ...texto.subtitulo, color: color.grafito },
@@ -233,7 +235,7 @@ const useEstilos = crearEstilos((color) => ({
   credito: { ...texto.chico, color: color.tintaSuave },
   miskito: { gap: espacio.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.sm },
-  chip: { backgroundColor: color.nube, borderRadius: radio.md, paddingHorizontal: espacio.md, paddingVertical: espacio.xs },
+  chip: { backgroundColor: color.nube, borderRadius: radio.lg - 2, paddingHorizontal: espacio.md, paddingVertical: espacio.xs },
   chipMiq: { ...texto.cuerpoFuerte, color: color.verde },
   chipEs: { ...texto.chico, color: color.tinta },
   acciones: { gap: espacio.md, marginTop: 'auto' },

@@ -429,6 +429,28 @@ maestro.
   omniASR (Apache 2.0) también cubre el miskito.
 - **No guarda nada.** Los audios pasan por la memoria y se descartan.
 
+### La app también escucha
+
+El ejercicio **Decilo con Piko** de la app (`app/app/pronunciar.tsx`) usa este
+mismo oído, con las mismas palabras (`npm run gen:pronunciacion` en `app/`), las
+mismas reglas de comparación y las mismas frases. El modelo pesa casi 4 GB y no
+entra en un teléfono, así que por ahora la app le pregunta a esta PC por un
+túnel de Cloudflare:
+
+```bash
+# una sola vez
+cloudflared tunnel create piko-oido
+cloudflared tunnel route dns piko-oido oido-piko.mugiware.com
+
+# cada vez que se quiera que la app escuche
+cd robot/panel && npm run oido:app
+```
+
+La app pregunta `GET /salud` antes de cada ejercicio: si la PC está apagada,
+Piko sólo dice que todavía están trabajando para que escuche 100% sin internet,
+y no graba nada. El oído contesta CORS y acepta como mucho 20 audios por minuto
+de cada dirección (`PIKO_OIDO_POR_MINUTO`). Tampoco guarda los audios.
+
 Para probarlo sin el modelo: `python3 -m unittest prueba_comparar`, dentro de
 `escucha/`, corre las reglas de comparación (CI lo hace en cada pull request).
 

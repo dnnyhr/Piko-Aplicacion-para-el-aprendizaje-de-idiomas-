@@ -245,6 +245,10 @@ PIKO_ENCUESTAS_URL=https://encuestas.piko.mugiware.com PIKO_ENCUESTAS_TOKEN=... 
   npm run codigos -- crear --lote hackathon-2026 --logro piko-hackathon-2026 --evento HK26 --cantidad 300
 # → codigos-hackathon-2026.csv, uno por línea, para mandar a imprimir
 
+# Las de GDG Managua en Bits & Builds (PIKO-GDGM-…):
+PIKO_ENCUESTAS_URL=https://encuestas.piko.mugiware.com PIKO_ENCUESTAS_TOKEN=... \
+  npm run codigos -- crear --lote gdg-managua-bits-builds --logro piko-gdg-managua --evento GDGM --cantidad 200
+
 # Cuántos se canjearon, y un CSV con cada código, su estado, quién y cuándo
 PIKO_ENCUESTAS_URL=... PIKO_ENCUESTAS_TOKEN=... npm run codigos -- ver --lote hackathon-2026
 ```

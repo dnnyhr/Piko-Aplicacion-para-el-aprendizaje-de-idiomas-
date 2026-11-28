@@ -46,7 +46,7 @@ import { ARRASTRE_MAXIMO, chibolaAlcanzada, leerArrastre, puntoDeImpacto, TIROS 
 import { callar, decir, vozDePiko } from '../voz';
 import { VerEscrito } from '../../instrucciones/VerEscrito';
 import { textoDelAudio } from '../../../core/preferencias/escrito';
-import { espacio, fuente, labio, radio, texto } from '../../../ui/tokens';
+import { espacio, fuente, radio, texto } from '../../../ui/tokens';
 import { crearEstilos, useColor } from '../../../ui/tema';
 import { usePausaLogros } from '../../logros/store';
 
@@ -657,13 +657,13 @@ const useEstilos = crearEstilos((color) => ({
     borderRadius: radio.redondo,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
+    borderColor: color.contorno,
     alignItems: 'center',
     justifyContent: 'center',
   },
   progreso: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   bolita: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  bolitaVacia: { borderRadius: 9, borderWidth: 2, borderColor: color.bordeHondo, backgroundColor: 'rgba(255,255,255,0.7)' },
+  bolitaVacia: { borderRadius: 9, borderWidth: 2, borderColor: color.contorno, backgroundColor: 'rgba(255,255,255,0.7)' },
   tarjeta: {
     marginHorizontal: espacio.lg,
     marginTop: espacio.sm,
@@ -673,9 +673,9 @@ const useEstilos = crearEstilos((color) => ({
     gap: espacio.md,
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
+    borderColor: color.contorno,
+    borderBottomWidth: 2,
+    borderBottomColor: color.contorno,
     borderRadius: radio.lg,
     paddingHorizontal: espacio.lg,
     paddingVertical: espacio.md,
@@ -683,7 +683,7 @@ const useEstilos = crearEstilos((color) => ({
   dibujo: {
     width: 68,
     height: 68,
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     backgroundColor: color.papel,
     alignItems: 'center',
     justifyContent: 'center',
@@ -699,9 +699,7 @@ const useEstilos = crearEstilos((color) => ({
     height: 52,
     borderRadius: radio.redondo,
     backgroundColor: color.cieloHondo,
-    borderBottomWidth: labio.normal,
-    borderBottomColor: '#1F7FB0',
-    alignItems: 'center',
+        alignItems: 'center',
     justifyContent: 'center',
   },
   parlanteSonando: { backgroundColor: '#1F7FB0' },
@@ -770,7 +768,7 @@ const useEstilos = crearEstilos((color) => ({
     left: espacio.xl,
     right: espacio.xl,
     backgroundColor: 'rgba(255,253,244,0.92)',
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     paddingHorizontal: espacio.md,
     paddingVertical: espacio.xs,
   },

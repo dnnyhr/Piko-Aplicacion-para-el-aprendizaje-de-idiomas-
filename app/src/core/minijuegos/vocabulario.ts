@@ -83,9 +83,27 @@ export function vocabularioAprendido(
   lang: LangCode,
   desde: LangCode = DESDE_POR_DEFECTO,
 ): Palabra[] {
+  return vocabularioDe(paquetesEstudiados(packs, state, lang, desde));
+}
+
+/** Los paquetes de esa lengua, los haya estudiado o no. */
+export function paquetesDisponibles(packs: readonly Pack[], lang: LangCode, desde: LangCode = DESDE_POR_DEFECTO): Pack[] {
+  return packs.filter((p) => p.lang === lang && desdeDe(p) === desde);
+}
+
+/**
+ * Todo el vocabulario de `lang`, sin hacer antes ninguna lección: con esto se
+ * juegan los minijuegos desde el primer día.
+ */
+export function vocabularioDisponible(packs: readonly Pack[], lang: LangCode, desde: LangCode = DESDE_POR_DEFECTO): Palabra[] {
+  return vocabularioDe(paquetesDisponibles(packs, lang, desde));
+}
+
+/** Los pares de esos paquetes, sin repetidos y en un orden estable. */
+function vocabularioDe(paquetes: readonly Pack[]): Palabra[] {
   const porMeta = new Map<string, Palabra>();
   const todos: Palabra[] = [];
-  for (const pack of paquetesEstudiados(packs, state, lang, desde)) {
+  for (const pack of paquetes) {
     for (const item of pack.items) {
       let meta: string;
       let es: string;
@@ -165,6 +183,28 @@ export function nivelesDe(
       abierto: lecciones >= r.lecciones && alcanza,
       faltanLecciones: Math.max(0, r.lecciones - lecciones),
     };
+  });
+}
+
+/**
+ * Los niveles cuando no se piden lecciones: se abre todo nivel cuyas opciones
+ * se pueden llenar con el vocabulario completo de la lengua.
+ */
+export function nivelesLibres(
+  packs: readonly Pack[],
+  lang: LangCode,
+  opciones: Record<NivelMinijuego, number>,
+  desde: LangCode = DESDE_POR_DEFECTO,
+): EstadoNivel[] {
+  const vocab = vocabularioDisponible(packs, lang, desde);
+  return NIVELES_MINIJUEGOS.map((nivel) => {
+    const r = REQUISITOS[nivel];
+    const pool = palabrasDeNivel(vocab, nivel);
+    const alcanza =
+      nivel === 'avanzado'
+        ? distintos(pool) >= r.frases && distintos(vocab) >= opciones[nivel]
+        : distintos(pool) >= Math.max(r.palabras, opciones[nivel]);
+    return { nivel, abierto: alcanza, faltanLecciones: 0 };
   });
 }
 

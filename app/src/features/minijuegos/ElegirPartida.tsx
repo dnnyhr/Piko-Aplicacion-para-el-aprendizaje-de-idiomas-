@@ -8,6 +8,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { Encabezado } from '../../ui/components/Encabezado';
+import { Follaje } from '../../ui/components/Follaje';
 import { Candado, Globito } from '../../ui/minijuegos/Iconos';
 import { Boton } from '../../ui/components/Boton';
 import { PikoMascota } from '../../ui/piko/PikoMascota';
@@ -24,7 +26,7 @@ import {
   type LenguaMinijuego,
   type NivelMinijuego,
 } from '../../core/minijuegos/vocabulario';
-import { color, espacio, labio, radio, texto, type Paleta } from '../../ui/tokens';
+import { espacio, radio, texto, type Paleta } from '../../ui/tokens';
 import { crearEstilos, useColor } from '../../ui/tema';
 
 export interface ElegirPartidaProps {
@@ -94,20 +96,17 @@ export function ElegirPartida({
   const letraMaxima = usePreferencias((s) => s.tamano === 'muy_grande');
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-      <View style={styles.cabecera}>
-        <Pressable onPress={onVolver} accessibilityRole="button" accessibilityLabel={t('comun.volver')} style={styles.redondo}>
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.tinta} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-            <Path d="M15 5 L8 12 L15 19" />
-          </Svg>
-        </Pressable>
-        <Text style={styles.titulo} accessibilityRole="header">
-          {titulo}
-        </Text>
-        <ContadorSacuanjoches total={sacuanjoches} onPress={onPerfil} />
-      </View>
-
+    <ScrollView contentContainerStyle={styles.pagina} showsVerticalScrollIndicator={false}>
+      <Encabezado
+        onVolver={onVolver}
+        volver={t('comun.volver')}
+        antetitulo={t('portada.minijuegos')}
+        titulo={titulo}
+        derecha={<ContadorSacuanjoches total={sacuanjoches} onPress={onPerfil} />}
+      />
+      <View style={styles.contenido}>
       <View style={styles.portada} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Follaje capas={[{ color: color.hojaClara, alto: 30 }]} style={styles.follaje} />
         <PikoMascota estado="saludando" tam={120} />
         {portada}
       </View>
@@ -137,7 +136,7 @@ export function ElegirPartida({
               </View>
               <View style={[styles.radio, elegida ? styles.radioElegido : null]}>
                 {elegida && (
-                  <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={color.blanco} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
+                  <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={color.verdeHondo} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
                     <Path d="M5 12 L10 17 L19 7" />
                   </Svg>
                 )}
@@ -190,7 +189,7 @@ export function ElegirPartida({
               <Globito />
               <Text style={styles.chico}>{t('minijuegos.cambiar_lengua')}</Text>
             </View>
-            <Boton ancho onPress={onEmpezar} disabled={!nivel}>
+            <Boton ancho tono="copete" onPress={onEmpezar} disabled={!nivel}>
               {empezar}
             </Boton>
           </View>
@@ -198,11 +197,12 @@ export function ElegirPartida({
       ) : (
         <View style={styles.pie}>
           <Text style={styles.desc}>{t('minijuegos.sin_vocabulario', { lengua: t(`lengua.${lengua}`) })}</Text>
-          <Boton ancho onPress={onPracticar}>
+          <Boton ancho tono="bosque" onPress={onPracticar}>
             {t('minijuegos.ir_a_practicar')}
           </Boton>
         </View>
       )}
+      </View>
     </ScrollView>
   );
 }
@@ -211,25 +211,13 @@ const tarjeta = (color: Paleta) =>
   ({
     backgroundColor: color.blanco,
     borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
+    borderColor: color.contorno,
   }) as const;
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { flexGrow: 1, gap: espacio.lg, paddingBottom: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  redondo: {
-    width: 44,
-    height: 44,
-    borderRadius: radio.redondo,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titulo: { ...texto.titulo, flex: 1, color: color.verde },
+  pagina: { flexGrow: 1, paddingBottom: espacio.xl },
+  contenido: { flexGrow: 1, gap: espacio.lg, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
+  follaje: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   portada: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -239,8 +227,7 @@ const useEstilos = crearEstilos((color) => ({
     borderRadius: radio.xl,
     paddingTop: espacio.lg,
     paddingBottom: espacio.md,
-    borderWidth: 2,
-    borderColor: color.borde,
+    overflow: 'hidden',
   },
   pregunta: { ...texto.subtitulo, color: color.grafito },
   lenguas: { gap: espacio.md },
@@ -252,9 +239,9 @@ const useEstilos = crearEstilos((color) => ({
     minHeight: 76,
     paddingHorizontal: espacio.lg,
     paddingVertical: espacio.md,
-    borderRadius: radio.lg,
+    borderRadius: radio.xl - 2,
   },
-  lenguaElegida: { backgroundColor: color.nube, borderColor: color.bordeElegido, borderBottomColor: color.cieloHondo },
+  lenguaElegida: { backgroundColor: color.aciertoFondo, borderColor: color.verdePasto },
   lenguaTextos: { flex: 1 },
   lenguaNombre: { ...texto.subtitulo, color: color.grafito },
   lenguaSub: { ...texto.chico, color: color.tinta },
@@ -267,7 +254,7 @@ const useEstilos = crearEstilos((color) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioElegido: { backgroundColor: color.verde, borderColor: color.verde },
+  radioElegido: { backgroundColor: color.verdePasto, borderColor: color.verdePasto },
   nivelCabecera: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: espacio.sm },
   subtitulo: { ...texto.subtitulo, color: color.grafito },
   chico: { ...texto.chico, color: color.tinta, flexShrink: 1 },
@@ -277,14 +264,14 @@ const useEstilos = crearEstilos((color) => ({
     ...tarjeta(color),
     flex: 1,
     minHeight: 72,
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: espacio.xs,
     paddingVertical: espacio.sm,
     gap: 2,
   },
-  nivelCerrado: { backgroundColor: color.papelHondo, borderBottomWidth: 2 },
+  nivelCerrado: { backgroundColor: color.papelHondo },
   nivelNombre: { ...texto.cuerpoFuerte, fontFamily: 'Fredoka_600SemiBold', color: color.grafito },
   nivelSub: { ...texto.chico, fontSize: 12, lineHeight: 16, color: color.tinta, textAlign: 'center' },
   sello: {

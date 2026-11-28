@@ -13,9 +13,10 @@ import {
   diaLocal,
   LENGUAS_MINIJUEGOS,
   nivelesDe,
+  nivelesLibres,
   nivelSugerido,
-  paquetesEstudiados,
-  vocabularioAprendido,
+  paquetesDisponibles,
+  vocabularioDisponible,
   type EstadoNivel,
   type LenguaMinijuego,
   type NivelMinijuego,
@@ -55,13 +56,21 @@ export function useMinijuego(id: string, opciones: Record<NivelMinijuego, number
   const elegirLengua = useMinijuegos((s) => s.elegirLengua);
   const lengua: LenguaMinijuego = lenguaGuardada ?? 'eng';
 
-  // Lo guardado de otras veces: las lecciones hechas abren los niveles.
+  // Lo guardado de otras veces: las lecciones hechas sugieren el nivel.
   useEffect(() => {
     useProgreso.getState().recomputar();
   }, []);
 
-  const niveles = useMemo(() => nivelesDe(PACKS, estado, lengua, opciones), [estado, lengua, opciones]);
-  const sugerido = nivelSugerido(niveles);
+  // Se juega con todo el vocabulario de la lengua, sin pedir lecciones antes:
+  // los niveles se abren si sus opciones se pueden llenar. Las lecciones hechas
+  // sólo sugieren por dónde empezar.
+  const niveles = useMemo(() => nivelesLibres(PACKS, lengua, opciones), [lengua, opciones]);
+  const porLecciones = useMemo(
+    () => nivelSugerido(nivelesDe(PACKS, estado, lengua, opciones)),
+    [estado, lengua, opciones],
+  );
+  const primero = niveles.find((x) => x.abierto)?.nivel ?? null;
+  const sugerido = porLecciones && niveles.some((x) => x.nivel === porLecciones && x.abierto) ? porLecciones : primero;
   const [elegido, setElegido] = useState<NivelMinijuego | null>(null);
   const abierto = (n: NivelMinijuego | null) => !!n && niveles.some((x) => x.nivel === n && x.abierto);
   const nivel = abierto(elegido) ? elegido : sugerido;
@@ -69,10 +78,10 @@ export function useMinijuego(id: string, opciones: Record<NivelMinijuego, number
   const temas = useMemo(() => {
     const out = {} as Record<LenguaMinijuego, string[]>;
     for (const l of LENGUAS_MINIJUEGOS) {
-      out[l] = [...new Set(paquetesEstudiados(PACKS, estado, l).map((p) => p.theme))].sort();
+      out[l] = [...new Set(paquetesDisponibles(PACKS, l).map((p) => p.theme))].sort();
     }
     return out;
-  }, [estado]);
+  }, []);
 
   // Fijado al empezar: lo que cambia durante la partida no debe mover la regla.
   const partida = useRef<{ nivel: NivelMinijuego; premiable: boolean; xpInicio: number }>({
@@ -94,7 +103,7 @@ export function useMinijuego(id: string, opciones: Record<NivelMinijuego, number
       premiable: !yaPremiado(actual, clavePremio(id, lengua, nivel), diaLocal()),
       xpInicio: actual.xp,
     };
-    return { nivel, vocab: vocabularioAprendido(PACKS, actual, lengua), estado: actual };
+    return { nivel, vocab: vocabularioDisponible(PACKS, lengua), estado: actual };
   };
 
   /** Anota una respuesta en el progreso (si la partida da premio). */

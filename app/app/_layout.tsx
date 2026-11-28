@@ -7,6 +7,7 @@ import { useTipografias } from '../src/ui/fuentes';
 import { useColor } from '../src/ui/tema';
 import { useLogros } from '../src/features/logros/store';
 import { CelebracionLogros } from '../src/ui/logros/Celebracion';
+import { prepararVoces } from '../src/features/voz/hablar';
 
 // La splash se mantiene hasta que las tipografías están listas: si no, el
 // primer cuadro se vería con la fuente del sistema y saltaría.
@@ -23,6 +24,8 @@ export default function Layout() {
   // Empieza a mirar el progreso para festejar los logros nuevos.
   useEffect(() => {
     useLogros.getState().preparar();
+    // Las voces se buscan al abrir, para que Piko no arranque con la que caiga.
+    void prepararVoces();
   }, []);
 
   if (!listas) return null;

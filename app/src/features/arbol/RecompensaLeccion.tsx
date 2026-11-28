@@ -11,10 +11,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { progresoNivel, type Recompensa } from '../../core/progress/arbol';
 import { ArbolMadrono } from '../../ui/arbol/ArbolMadrono';
-import { Sacuanjoche } from '../../ui/arbol/Sacuanjoche';
+import { Flor } from '../../ui/components/Flor';
 import { BarraProgreso } from '../../ui/components/BarraProgreso';
 import { espacio, fuente, radio, texto } from '../../ui/tokens';
-import { crearEstilos } from '../../ui/tema';
+import { crearEstilos, useColor } from '../../ui/tema';
 
 export interface RecompensaLeccionProps {
   recompensa: Recompensa;
@@ -23,6 +23,7 @@ export interface RecompensaLeccionProps {
 
 export function RecompensaLeccion({ recompensa, onVerArbol }: RecompensaLeccionProps) {
   const styles = useEstilos();
+  const color = useColor();
   const { antes, despues, ganadas, subioNivel, crecioArbol, nivelDespues, etapaDespues } = recompensa;
   const [cuenta, setCuenta] = useState(antes);
   const [llego, setLlego] = useState(!subioNivel);
@@ -82,7 +83,7 @@ export function RecompensaLeccion({ recompensa, onVerArbol }: RecompensaLeccionP
         ]}
         accessibilityLiveRegion="polite"
       >
-        <Sacuanjoche tam={36} />
+        <Flor tam={34} petalo={color.papel} />
         <Text style={styles.mas}>+{ganadas}</Text>
         <Text style={styles.masEtiqueta}>{ganadas === 1 ? 'sacuanjoche' : 'sacuanjoches'}</Text>
       </Animated.View>
@@ -98,7 +99,7 @@ export function RecompensaLeccion({ recompensa, onVerArbol }: RecompensaLeccionP
             {p.hasta === null ? '¡Llegaste a la cima!' : `Faltan ${p.faltan} para el nivel ${p.nivel + 1}`}
           </Text>
         </View>
-        <BarraProgreso valor={p.fraccion} alto={14} />
+        <BarraProgreso valor={p.fraccion} alto={10} pista={color.ranura} />
       </View>
 
       {onVerArbol && (
@@ -114,10 +115,8 @@ const useEstilos = crearEstilos((color) => ({
   tarjeta: {
     alignSelf: 'stretch',
     alignItems: 'center',
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderRadius: radio.lg,
+    backgroundColor: color.verdeHondo,
+    borderRadius: radio.xl - 2,
     padding: espacio.lg,
     gap: espacio.sm,
   },
@@ -125,7 +124,7 @@ const useEstilos = crearEstilos((color) => ({
     alignSelf: 'stretch',
     alignItems: 'center',
     backgroundColor: color.nube,
-    borderRadius: radio.md,
+    borderRadius: radio.lg - 2,
     paddingTop: espacio.sm,
     overflow: 'hidden',
   },
@@ -135,20 +134,20 @@ const useEstilos = crearEstilos((color) => ({
     paddingVertical: espacio.xs,
     paddingHorizontal: espacio.lg,
   },
-  selloTexto: { fontFamily: fuente.tituloFuerte, fontSize: 16, color: color.verdeHondo },
+  selloTexto: { fontFamily: fuente.titulo, fontSize: 16, color: color.verdeHondo },
   ganadas: { flexDirection: 'row', alignItems: 'center', gap: espacio.sm, marginTop: espacio.xs },
-  mas: { ...texto.display, color: color.verde },
-  masEtiqueta: { ...texto.subtitulo, color: color.verde },
-  total: { ...texto.cuerpo, color: color.tintaSuave },
-  etapa: { ...texto.cuerpoFuerte, color: color.verdeBosque, textAlign: 'center' },
+  mas: { ...texto.display, fontSize: 40, lineHeight: 44, color: color.verdePasto },
+  masEtiqueta: { ...texto.subtitulo, color: color.papel },
+  total: { ...texto.cuerpo, fontSize: 14, color: color.menta },
+  etapa: { ...texto.cuerpoFuerte, color: color.papel, textAlign: 'center' },
   avance: { alignSelf: 'stretch', gap: espacio.xs, marginTop: espacio.xs },
   avanceFila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  nivel: { ...texto.subtitulo, color: color.verde },
-  falta: { ...texto.chico, color: color.tintaSuave },
+  nivel: { ...texto.subtitulo, color: color.papel },
+  falta: { ...texto.chico, color: color.menta },
   verArbol: {
-    ...texto.cuerpoFuerte,
-    color: color.verde,
-    textDecorationLine: 'underline',
+    fontFamily: fuente.titulo,
+    fontSize: 15,
+    color: color.verdePasto,
     paddingVertical: espacio.xs,
   },
 }));

@@ -9,7 +9,8 @@
     "start": "node server.js",
     "prueba": "node prueba-puente.mjs",
     "puertos": "node server.js --listar",
-    "oido": "node oido.mjs"
+    "oido": "node oido.mjs",
+    "oido:app": "node oido-app.mjs"
   },
   "dependencies": {
     "serialport": "^13.0.0",

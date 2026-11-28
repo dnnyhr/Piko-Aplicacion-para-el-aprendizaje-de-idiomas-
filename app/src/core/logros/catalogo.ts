@@ -34,6 +34,9 @@ export const CATEGORIAS: readonly Categoria[] = [
 /** El logro de las tarjetas de Hackathon Nicaragua 2026. */
 export const LOGRO_HACKATHON = 'piko-hackathon-2026';
 
+/** El logro de las tarjetas de GDG Managua (Bits & Builds). Sus códigos: `PIKO-GDGM-…`. */
+export const LOGRO_GDG_MANAGUA = 'piko-gdg-managua';
+
 const VERDE = '#7BA22C';
 const NARANJA = '#E97927';
 const CIELO = '#3AA8E0';
@@ -53,6 +56,18 @@ export const LOGROS: readonly Logro[] = [
     tipo: 'especial',
     exclusivo: true,
     insignia: { icono: '💻', color: '#1F6FB2', forma: 'hackathon' },
+    condicion: { tipo: 'codigo' },
+  },
+  {
+    id: LOGRO_GDG_MANAGUA,
+    nombre: 'Piko GDG Managua',
+    descripcion: 'Conociste a Piko con la comunidad de desarrolladores de Managua.',
+    como: 'Sólo con el código de las tarjetas de GDG Managua en Bits & Builds. Tocá «Canjear código».',
+    felicitacion: 'Desbloqueaste un logro exclusivo de GDG Managua en Bits & Builds.',
+    categoria: 'especiales',
+    tipo: 'especial',
+    exclusivo: true,
+    insignia: { icono: '🛠️', color: '#4285F4', forma: 'gdg' },
     condicion: { tipo: 'codigo' },
   },
 
@@ -199,23 +214,23 @@ export const LOGROS: readonly Logro[] = [
     id: 'buen-oido',
     nombre: 'Buen oído',
     descripcion: 'Escuchás y repetís como un chocoyo.',
-    como: 'Completá bien un ejercicio de pronunciación.',
+    como: 'Decí bien una palabra en «Decilo con Piko».',
     felicitacion: 'Completaste bien un ejercicio de pronunciación.',
     categoria: 'interaccion',
     tipo: 'normal',
     insignia: { icono: '👂', color: PICO },
-    condicion: { tipo: 'proximamente' },
+    condicion: { tipo: 'hito', clave: 'pronuncia-bien' },
   },
   {
     id: 'lo-dijiste',
     nombre: '¡Lo dijiste!',
     descripcion: 'Una pronunciación perfecta.',
-    como: 'Conseguí una pronunciación perfecta.',
+    como: 'Decí una palabra perfecta a la primera en «Decilo con Piko».',
     felicitacion: 'Conseguiste una pronunciación perfecta.',
     categoria: 'interaccion',
     tipo: 'normal',
     insignia: { icono: '🎤', color: PICO },
-    condicion: { tipo: 'proximamente' },
+    condicion: { tipo: 'hito', clave: 'pronuncia-perfecta' },
   },
 
   // ----------------------------------------------------------- exploración

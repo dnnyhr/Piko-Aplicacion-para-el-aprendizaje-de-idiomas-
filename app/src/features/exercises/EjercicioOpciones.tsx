@@ -6,13 +6,12 @@
  * la frase en español, el otro un botón grande para volver a escuchar.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import * as Speech from 'expo-speech';
-import Svg, { Path } from 'react-native-svg';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { callarVoz, hablar as decirConVoz } from '../voz/hablar';
 import { Opcion, type EstadoOpcion } from '../../ui/components/Opcion';
-import { PikoMascota } from '../../ui/piko/PikoMascota';
-import { espacio, radio, texto } from '../../ui/tokens';
+import { CabezaPiko } from '../../ui/piko/CabezaPiko';
+import { espacio, fuente, radio, texto } from '../../ui/tokens';
 import { mulberry32, shuffle } from '../../core/ids';
 import { normalizar } from '../../core/content/verificar';
 import type { ChoiceItem, ListenItem } from '../../core/content/schema';
@@ -50,12 +49,19 @@ export function EjercicioOpciones({
 
   const esEscucha = item.type === 'listen';
   const { t } = useTextos();
+  const [sonando, setSonando] = useState(false);
+  const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hablar = () => {
     if (item.type !== 'listen') return;
-    Speech.stop();
+    callarVoz();
     if (item.tts) {
-      Speech.speak(item.tts, { language: item.ttsLang ?? 'en-US', rate: 0.85 });
+      setSonando(true);
+      const parar = () => setSonando(false);
+      if (reloj.current) clearTimeout(reloj.current);
+      // Por si la voz no avisa que terminó: Piko no se queda latiendo.
+      reloj.current = setTimeout(parar, 2600);
+      decirConVoz(item.tts, item.ttsLang ?? 'en-US', { ritmo: 'palabra', onDone: parar, onStopped: parar, onError: parar });
     }
     // Con `audio` grabado, la reproducción la maneja `useAudioPlayer` — todavía
     // no hay grabaciones, así que por ahora sólo entra la rama de síntesis.
@@ -71,13 +77,19 @@ export function EjercicioOpciones({
     return () => clearTimeout(t);
   }, [item.id, esEscucha, autoSonar]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(
+    () => () => {
+      callarVoz();
+      if (reloj.current) clearTimeout(reloj.current);
+    },
+    [],
+  );
 
   const estadoDe = (opcion: string): EstadoOpcion => {
     const elegida = seleccion !== null && normalizar(seleccion) === normalizar(opcion);
     if (!revelado) return elegida ? 'elegida' : 'normal';
     if (normalizar(opcion) === normalizar(item.answer)) return 'correcta';
-    return elegida ? 'fallada' : 'normal';
+    return elegida ? 'fallada' : 'apagada';
   };
 
   return (
@@ -86,40 +98,36 @@ export function EjercicioOpciones({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.cabecera}>
-        <PikoMascota estado={revelado ? 'idle' : 'pensando'} tam={92} />
-        <View style={styles.enunciado}>
-          {esEscucha ? (
-            <Pressable onPress={hablar} style={styles.bocina} accessibilityRole="button" accessibilityLabel={t('ejercicio.tocar_para_escuchar')}>
-              <Svg viewBox="0 0 24 24" width={30} height={30}>
-                <Path
-                  d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a6.8 6.8 0 0 1 0 13.4v2.1a8.9 8.9 0 0 0 0-17.6z"
-                  fill={color.tintaCielo}
-                />
-              </Svg>
-              <Text style={styles.bocinaTexto}>{t('ejercicio.tocar_para_escuchar')}</Text>
-            </Pressable>
-          ) : (
-            <Text style={styles.frase}>{(item as ChoiceItem).prompt}</Text>
-          )}
-        </View>
-      </View>
-
-      {item.type === 'listen' && !revelado && (
-        <VerEscrito key={item.id} alternativa={{ forma: 'significa', texto: item.gloss }} />
+      {esEscucha ? (
+        <>
+          <Text style={styles.pregunta}>{t('ejercicio.que_escuchaste')}</Text>
+          <View style={styles.cabeza}>
+            <CabezaPiko
+              onPress={hablar}
+              sonando={sonando}
+              tam={revelado ? 112 : 164}
+              leyenda={sonando ? 'Sonando…' : t('ejercicio.tocar_para_escuchar')}
+              accessibilityLabel={t('ejercicio.tocar_para_escuchar')}
+            />
+          </View>
+          {!revelado && <VerEscrito key={item.id} alternativa={{ forma: 'significa', texto: (item as ListenItem).gloss }} />}
+        </>
+      ) : (
+        <>
+          <Text style={styles.antetitulo}>{t('ejercicio.elegir_traduccion')}</Text>
+          <View style={styles.frase}>
+            <Text style={styles.fraseTexto}>{(item as ChoiceItem).prompt}</Text>
+          </View>
+        </>
       )}
 
-      <Text style={styles.instruccion}>
-        {t(esEscucha ? 'ejercicio.que_escuchaste' : 'ejercicio.elegir_traduccion')}
-      </Text>
-
       <View style={styles.opciones}>
-        {opciones.map((opcion, i) => (
+        {opciones.map((opcion) => (
           <Opcion
             key={opcion}
-            indice={i + 1}
             estado={estadoDe(opcion)}
             disabled={revelado}
+            superficie={color.papel}
             onPress={() => onSeleccion(opcion)}
           >
             {opcion}
@@ -131,19 +139,11 @@ export function EjercicioOpciones({
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { paddingBottom: espacio.xxxl, gap: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  enunciado: { flex: 1 },
-  frase: { ...texto.display, color: color.grafito, fontSize: 27, lineHeight: 32 },
-  instruccion: { ...texto.chico, color: color.tintaSuave, textTransform: 'uppercase', letterSpacing: 1 },
-  opciones: { gap: espacio.md },
-  bocina: {
-    backgroundColor: color.cielo,
-    borderRadius: radio.lg,
-    paddingVertical: espacio.lg,
-    paddingHorizontal: espacio.lg,
-    alignItems: 'center',
-    gap: espacio.sm,
-  },
-  bocinaTexto: { ...texto.chico, color: color.tintaCielo, fontFamily: 'Fredoka_600SemiBold' },
+  contenido: { paddingBottom: espacio.xl, gap: espacio.md },
+  pregunta: { ...texto.titulo, fontSize: 25, lineHeight: 30, color: color.papel },
+  cabeza: { alignItems: 'center', paddingTop: espacio.sm, paddingBottom: espacio.xs },
+  antetitulo: { fontFamily: fuente.titulo, fontSize: 15, lineHeight: 19, color: color.menta },
+  frase: { backgroundColor: color.papel, borderRadius: radio.xl, paddingVertical: espacio.xl - 2, paddingHorizontal: espacio.lg + 2 },
+  fraseTexto: { ...texto.display, fontSize: 29, lineHeight: 34, color: color.grafito },
+  opciones: { gap: 10, marginTop: espacio.xs },
 }));

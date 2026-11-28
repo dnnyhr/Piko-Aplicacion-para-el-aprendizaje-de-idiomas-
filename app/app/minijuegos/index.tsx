@@ -6,10 +6,11 @@
  */
 
 import { useEffect } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
-import { Boton } from '../../src/ui/components/Boton';
+import { Encabezado } from '../../src/ui/components/Encabezado';
+import { Follaje } from '../../src/ui/components/Follaje';
+import { Pastilla, Tarjeta } from '../../src/ui/components/Piezas';
 import { Globo } from '../../src/ui/components/Globo';
 import { Pantalla } from '../../src/ui/components/Pantalla';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
@@ -17,7 +18,7 @@ import { ContadorSacuanjoches } from '../../src/ui/arbol/ContadorSacuanjoches';
 import { useTextos } from '../../src/ui/textos/useTextos';
 import { useProgreso } from '../../src/features/progreso/store';
 import { MINIJUEGOS } from '../../src/features/minijuegos/catalogo';
-import { espacio, labio, radio, texto } from '../../src/ui/tokens';
+import { espacio, radio, texto } from '../../src/ui/tokens';
 import { crearEstilos, useColor } from '../../src/ui/tema';
 
 export default function Minijuegos() {
@@ -31,76 +32,76 @@ export default function Minijuegos() {
     useProgreso.getState().recomputar();
   }, []);
 
+  /** Cada juego con su color, como las casas pintadas: se reconoce antes de leer. */
+  const acentos = [
+    { suave: color.nube, acento: color.cieloHondo },
+    { suave: color.intentoFondo, acento: color.pico },
+    { suave: color.copeteSuave, acento: color.copete },
+    { suave: color.coralSuave, acento: color.coral },
+  ];
+
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-        <View style={styles.cabecera}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')} style={styles.redondo}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.tinta} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M15 5 L8 12 L15 19" />
-            </Svg>
-          </Pressable>
-          <Text style={styles.titulo} accessibilityRole="header">
-            {t('minijuegos.titulo')}
-          </Text>
-          <ContadorSacuanjoches total={sacuanjoches} onPress={() => router.push('/perfil')} />
-        </View>
+    <Pantalla acolchado={false} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.pagina} showsVerticalScrollIndicator={false}>
+        <Encabezado
+          onVolver={() => router.back()}
+          volver={t('comun.volver')}
+          antetitulo="Juegos de la Costa"
+          titulo={t('minijuegos.titulo')}
+          derecha={<ContadorSacuanjoches total={sacuanjoches} onPress={() => router.push('/perfil')} />}
+        />
 
-        <View style={styles.saludo}>
-          <PikoMascota estado="saludando" tam={110} />
-          <Globo style={styles.globo}>{t('minijuegos.sub')}</Globo>
-        </View>
-
-        {MINIJUEGOS.map((juego) => (
-          <View key={juego.id} style={styles.tarjeta}>
-            <View style={styles.fila}>
-              <juego.Icono tam={72} />
-              <View style={styles.textos}>
-                <Text style={styles.nombre}>{t(juego.nombre)}</Text>
-                <Text style={styles.descripcion}>{t(juego.descripcion)}</Text>
-              </View>
-            </View>
-            <Boton ancho onPress={() => router.push(juego.ruta as Href)}>
-              {t('minijuegos.jugar')}
-            </Boton>
+        <View style={styles.contenido}>
+          <View style={styles.saludo}>
+            <Follaje capas={[{ color: color.hojaClara, alto: 28 }]} style={styles.follaje} />
+            <PikoMascota estado="saludando" tam={120} />
+            <Globo style={styles.globo}>{t('minijuegos.sub')}</Globo>
           </View>
-        ))}
 
-        <Text style={styles.pronto}>{t('minijuegos.pronto')}</Text>
+          {MINIJUEGOS.map((juego, i) => {
+            const a = acentos[i % acentos.length] as (typeof acentos)[number];
+            return (
+              <Tarjeta key={juego.id} onPress={() => router.push(juego.ruta as Href)} style={styles.tarjeta} accessibilityLabel={t(juego.nombre)}>
+                <View style={[styles.icono, { backgroundColor: a.suave }]}>
+                  <juego.Icono tam={64} />
+                </View>
+                <View style={styles.textos}>
+                  <Text style={styles.nombre}>{t(juego.nombre)}</Text>
+                  <Text style={styles.descripcion}>{t(juego.descripcion)}</Text>
+                  <Pastilla fondo={a.suave} tinta={color.grafito} punto={a.acento} style={styles.jugar}>
+                    {t('minijuegos.jugar')}
+                  </Pastilla>
+                </View>
+              </Tarjeta>
+            );
+          })}
+
+          <Text style={styles.pronto}>{t('minijuegos.pronto')}</Text>
+        </View>
       </ScrollView>
     </Pantalla>
   );
 }
 
 const useEstilos = crearEstilos((color) => ({
-  contenido: { flexGrow: 1, gap: espacio.xl, paddingBottom: espacio.xl },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.md },
-  redondo: {
-    width: 44,
-    height: 44,
-    borderRadius: radio.redondo,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titulo: { ...texto.titulo, flex: 1, color: color.verde },
-  saludo: { flexDirection: 'row', alignItems: 'center' },
-  globo: { flex: 1, marginLeft: espacio.sm },
-  tarjeta: {
-    gap: espacio.lg,
-    backgroundColor: color.blanco,
-    borderWidth: 2,
-    borderColor: color.borde,
-    borderBottomWidth: 2 + labio.normal,
-    borderBottomColor: color.bordeHondo,
+  pagina: { flexGrow: 1, paddingBottom: espacio.xl },
+  contenido: { gap: espacio.md + 2, paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
+  saludo: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    backgroundColor: color.nube,
     borderRadius: radio.xl,
-    padding: espacio.lg,
+    paddingTop: espacio.lg,
+    paddingHorizontal: espacio.md,
+    overflow: 'hidden',
   },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.lg },
-  textos: { flex: 1, gap: espacio.xs },
-  nombre: { ...texto.subtitulo, color: color.grafito },
-  descripcion: { ...texto.cuerpo, color: color.tinta },
-  pronto: { ...texto.chico, color: color.tintaSuave, textAlign: 'center' },
+  follaje: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  globo: { flex: 1, marginLeft: espacio.sm, marginBottom: espacio.xl + 8 },
+  tarjeta: { flexDirection: 'row', alignItems: 'center', gap: espacio.lg, padding: espacio.lg },
+  icono: { width: 84, height: 84, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  textos: { flex: 1, gap: 4 },
+  nombre: { ...texto.subtitulo, fontSize: 21, lineHeight: 25, color: color.grafito },
+  descripcion: { ...texto.cuerpo, fontSize: 14.5, lineHeight: 20, color: color.tintaSuave },
+  jugar: { marginTop: 6 },
+  pronto: { ...texto.chico, color: color.tintaSuave, textAlign: 'center', marginTop: espacio.sm },
 }));

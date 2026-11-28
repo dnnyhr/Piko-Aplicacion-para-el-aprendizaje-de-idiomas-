@@ -2,7 +2,7 @@
   "expo": {
     "name": "Piko",
     "slug": "piko",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "scheme": "piko",
     "icon": "./assets/icon.png",
@@ -28,7 +28,7 @@
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
-      "versionCode": 200
+      "versionCode": 300
     },
     "ios": {
       "supportsTablet": true,
@@ -47,7 +47,12 @@
         }
       ],
       "expo-sqlite",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Piko usa el micrófono para escuchar cómo decís las palabras."
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",

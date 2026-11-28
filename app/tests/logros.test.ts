@@ -10,7 +10,7 @@ import {
   type ProgressEvent,
 } from '@core/progress/events';
 import { diaNicaragua, project } from '@core/progress/projection';
-import { CATEGORIAS, LOGRO_HACKATHON, LOGROS } from '@core/logros/catalogo';
+import { CATEGORIAS, LOGRO_GDG_MANAGUA, LOGRO_HACKATHON, LOGROS } from '@core/logros/catalogo';
 import { logrosDe, resumenLogros } from '@core/logros/evaluar';
 import { formatearMientrasEscribe, normalizarCodigo } from '@core/logros/codigo';
 import { ID_CHIBOLAS } from '@core/minijuegos/chibolas';
@@ -63,6 +63,10 @@ describe('el catálogo de logros', () => {
     const hk = LOGROS.find((l) => l.id === LOGRO_HACKATHON);
     expect(hk?.exclusivo).toBe(true);
     expect(hk?.categoria).toBe('especiales');
+    const gdg = LOGROS.find((l) => l.id === LOGRO_GDG_MANAGUA);
+    expect(gdg?.exclusivo).toBe(true);
+    expect(gdg?.condicion.tipo).toBe('codigo');
+    expect(gdg?.insignia.forma).toBe('gdg');
   });
 });
 
@@ -136,11 +140,12 @@ describe('desbloquear logros', () => {
     expect(tiene([joinedSessionEvent({ ...base(T0), sessionId: 's1' })], 'companeros-de-aula')).toBe(true);
   });
 
-  it('los de pronunciación están en «Próximamente» y no cuentan en el total', () => {
+  it('los de pronunciación se ganan en «Decilo con Piko» y ya cuentan en el total', () => {
     const lista = logrosDe(estado([]));
-    const proximos = lista.filter((x) => x.proximamente).map((x) => x.logro.id);
-    expect(proximos).toEqual(['buen-oido', 'lo-dijiste']);
-    expect(resumenLogros(estado([])).total).toBe(LOGROS.length - 2);
+    expect(lista.filter((x) => x.proximamente)).toEqual([]);
+    expect(resumenLogros(estado([])).total).toBe(LOGROS.length);
+    expect(tiene([hitoEvent({ ...base(T0), clave: 'pronuncia-bien' })], 'buen-oido')).toBe(true);
+    expect(tiene([hitoEvent({ ...base(T0), clave: 'pronuncia-perfecta' })], 'lo-dijiste')).toBe(true);
   });
 });
 

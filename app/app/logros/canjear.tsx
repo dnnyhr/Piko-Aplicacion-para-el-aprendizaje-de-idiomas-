@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { Boton } from '../../src/ui/components/Boton';
 import { Globo } from '../../src/ui/components/Globo';
 import { Pantalla } from '../../src/ui/components/Pantalla';
+import { Encabezado } from '../../src/ui/components/Encabezado';
 import { PikoMascota } from '../../src/ui/piko/PikoMascota';
 import { Insignia } from '../../src/ui/logros/Insignia';
 import { Rayos, useEntrada } from '../../src/ui/logros/Festejo';
@@ -65,8 +66,10 @@ export default function Canjear() {
   const aviso = resultado ? AVISOS[resultado.tipo] : undefined;
 
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+    <Pantalla acolchado={false} arriba={color.verde}>
+      <ScrollView contentContainerStyle={styles.pagina} keyboardShouldPersistTaps="handled">
+        <Encabezado onVolver={() => router.back()} volver={t('comun.volver')} antetitulo={t('logros.titulo')} titulo={t('logros.canjear')} />
+        <View style={[styles.contenido, styles.cuerpo]}>
         <View style={styles.saludo}>
           <PikoMascota estado={aviso ? 'animando' : 'pensando'} tam={130} />
           <Globo style={styles.globo}>{t('canje.titulo')}</Globo>
@@ -94,7 +97,7 @@ export default function Canjear() {
             style={styles.campo}
             accessibilityLabel={t('canje.placeholder')}
           />
-          <Text style={styles.ejemplo}>PIKO-HK26-XXXX-XXXX</Text>
+          <Text style={styles.ejemplo}>PIKO-XXXX-XXXX-XXXX</Text>
         </View>
 
         {aviso && resultado && (
@@ -109,14 +112,11 @@ export default function Canjear() {
             <Text style={styles.revisandoTexto}>{t('canje.revisando')}</Text>
           </View>
         ) : (
-          <Boton ancho tono="pico" disabled={!completo} onPress={canjear}>
+          <Boton ancho tono="copete" disabled={!completo} onPress={canjear}>
             {t('canje.boton')}
           </Boton>
         )}
-
-        <Boton ancho tono="fantasma" onPress={() => router.back()}>
-          {t('comun.volver')}
-        </Boton>
+        </View>
       </ScrollView>
     </Pantalla>
   );
@@ -166,6 +166,8 @@ function Exito({ logroId, onOtro }: { logroId: string; onOtro: () => void }) {
 }
 
 const useEstilos = crearEstilos((color) => ({
+  pagina: { paddingBottom: espacio.xl },
+  cuerpo: { paddingHorizontal: espacio.lg + 2, paddingTop: espacio.lg + 2 },
   contenido: { gap: espacio.lg, paddingBottom: espacio.xl, maxWidth: 520, width: '100%', alignSelf: 'center' },
   saludo: { flexDirection: 'row', alignItems: 'center' },
   globo: { flex: 1, marginLeft: espacio.sm },
@@ -173,10 +175,8 @@ const useEstilos = crearEstilos((color) => ({
 
   tarjeta: {
     backgroundColor: '#0B3D6E',
-    borderRadius: radio.lg,
-    borderWidth: 3,
-    borderColor: '#F4C542',
-    padding: espacio.lg,
+    borderRadius: radio.xl,
+    padding: espacio.lg + 2,
     gap: espacio.sm,
   },
   tarjetaMarca: { ...texto.etiqueta, color: '#F4C542' },
@@ -193,7 +193,7 @@ const useEstilos = crearEstilos((color) => ({
   },
   ejemplo: { ...texto.chico, color: '#BFD9F2', textAlign: 'center', letterSpacing: 1 },
 
-  aviso: { backgroundColor: color.intentoFondo, borderColor: color.intento, borderWidth: 2, borderRadius: radio.md, padding: espacio.md },
+  aviso: { backgroundColor: color.intentoFondo, borderRadius: radio.lg, padding: espacio.lg },
   avisoTexto: { ...texto.cuerpoFuerte, color: color.intentoTinta },
 
   revisando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espacio.sm, paddingVertical: espacio.md },

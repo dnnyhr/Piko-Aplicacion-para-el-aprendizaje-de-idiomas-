@@ -103,6 +103,6 @@ const useEstilos = crearEstilos((color) => ({
   felicitacion: { ...texto.cuerpo, color: color.tinta, textAlign: 'center' },
   felicitacionEspecial: { color: '#DDF1FC' },
   piko: { flexDirection: 'row', alignItems: 'center', gap: espacio.sm },
-  globo: { backgroundColor: color.blanco, borderRadius: radio.md, borderWidth: 2, borderColor: color.borde, paddingHorizontal: espacio.md, paddingVertical: espacio.sm },
+  globo: { backgroundColor: color.blanco, borderRadius: radio.lg - 2, borderWidth: 2, borderColor: color.contorno, paddingHorizontal: espacio.md, paddingVertical: espacio.sm },
   globoTexto: { fontFamily: fuente.cuerpoFuerte, fontSize: 15, color: color.verde },
 }));
